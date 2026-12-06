@@ -55,6 +55,15 @@ class BEAQuotaError(BEAAPIError):
     exit_code = ExitCode.QUOTA
 
 
+class BEAMalformedResponseError(BEAError):
+    """A successful response whose content dismal cannot use as it stands."""
+
+    exit_code = ExitCode.API
+
+    def __init__(self, message: str, *, hint: str | None = None) -> None:
+        super().__init__(f"malformed BEA response: {message}", hint=hint)
+
+
 class BEANoDataError(BEAError):
     """Raised in ``--strict`` mode when a request returned no observations."""
 
@@ -66,6 +75,7 @@ __all__ = [
     "BEAConfigError",
     "BEAError",
     "BEAHTTPError",
+    "BEAMalformedResponseError",
     "BEANetworkError",
     "BEANoDataError",
     "BEAQuotaError",

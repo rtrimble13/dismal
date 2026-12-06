@@ -321,6 +321,8 @@ class DataResponse:
     production_time: str | None = None
     request_count: int = 0
     series_tables: dict[str, set[str]] = field(default_factory=dict)  # series id -> tables
+    #: Data rows that were not objects or carried no time period, so belong to no series.
+    rows_without_period: int = 0
 
     def get(self, series_id: str) -> Series | None:
         for s in self.series:

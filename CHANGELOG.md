@@ -53,6 +53,14 @@ that changes what ships writes its changes under *Unreleased* and runs
   series' values and footnotes as BLS's text, with no float on the path
   ([#11](https://github.com/rtrimble13/dismal/issues/11)). Its schema ships
   as `dismal/bls/schemas/values.v1.schema.json`.
+- `dismal bea data DATASET ... --document` emits the versioned
+  `dismal.bea.values` v1 document: the `GetData` parameters (never the
+  `UserID`), dismal's filter, BEA's `Statistic` and `UTCProductionTime`, its
+  notes, and each series' rows exactly as BEA sent them, `DataValue` as text
+  ([#11](https://github.com/rtrimble13/dismal/issues/11)). The years come from
+  `--start`/`--end` or an explicit `Year=`, never from today's date; a data row
+  with no time period is counted in `messages`. Its schema ships as
+  `dismal/bea/schemas/values.v1.schema.json`.
 
 ### Changed
 

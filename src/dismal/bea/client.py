@@ -298,7 +298,9 @@ class BEAClient:
         name = canonical_name(dataset)
         clean = {k: str(v) for k, v in params.items() if v is not None and str(v) != ""}
         results = self._results("GetData", datasetname=name, **clean)
-        series = group_rows(name, _as_list(results.get("Data")))
+        all_rows = _as_list(results.get("Data"))
+        series = group_rows(name, [r for r in all_rows if isinstance(r, Mapping)])
+        grouped = sum(len(s.data) for s in series)
         for s in series:
             s.sort()
         notes = [Note.from_api(n) for n in _as_list(results.get("Notes")) if isinstance(n, Mapping)]
@@ -314,6 +316,7 @@ class BEAClient:
             statistic=str(statistic) if statistic is not None else None,
             production_time=str(production) if production is not None else None,
             request_count=1,
+            rows_without_period=len(all_rows) - grouped,
         )
 
     def fetch(
@@ -347,6 +350,7 @@ class BEAClient:
         for source, req in requests:
             part = self.get_data(name, req)
             merged.request_count += part.request_count
+            merged.rows_without_period += part.rows_without_period
             if not merged.dimensions:
                 merged.dimensions = part.dimensions
             merged.statistic = merged.statistic or part.statistic

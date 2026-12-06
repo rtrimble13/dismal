@@ -1,0 +1,88 @@
+{
+  "contract": "dismal.bea.values",
+  "contract_version": 1,
+  "dismal_version": "@DISMAL_VERSION@",
+  "request": {
+    "method": "GetData",
+    "dataset": "NIPA",
+    "parameters": {
+      "Frequency": "A",
+      "TableName": "T99901",
+      "Year": "X"
+    },
+    "table_parameter": "TableName",
+    "tables": [
+      "T99901"
+    ]
+  },
+  "filter": {
+    "filtered_by": "dismal",
+    "start": null,
+    "end": null,
+    "frequencies": [
+      "annual"
+    ]
+  },
+  "response": {
+    "requests": 1,
+    "statistic": "NIPA Table",
+    "utc_production_time": "2026-11-30T12:00:00.000"
+  },
+  "messages": [
+    "BEA sent 1 data row(s) with no time period; they belong to no series and are not in this document"
+  ],
+  "notes": [],
+  "series": [
+    {
+      "series_id": "TESTA1",
+      "series_title": "Invented line 1",
+      "rows": [
+        {
+          "time_period": "2021",
+          "value": "4,002,021",
+          "columns": {
+            "TableName": "T99901",
+            "SeriesCode": "TESTA1",
+            "LineNumber": "1",
+            "LineDescription": "Invented line 1",
+            "TimePeriod": "2021",
+            "METRIC_NAME": "Current Dollars",
+            "CL_UNIT": "Level",
+            "UNIT_MULT": "6",
+            "DataValue": "4,002,021"
+          }
+        },
+        {
+          "time_period": "2022",
+          "value": "4,002,022",
+          "columns": {
+            "TableName": "T99901",
+            "SeriesCode": "TESTA1",
+            "LineNumber": "1",
+            "LineDescription": "Invented line 1",
+            "TimePeriod": "2022",
+            "METRIC_NAME": "Current Dollars",
+            "CL_UNIT": "Level",
+            "UNIT_MULT": "6",
+            "DataValue": "4,002,022"
+          }
+        },
+        {
+          "time_period": "2023",
+          "value": "4,002,023",
+          "columns": {
+            "TableName": "T99901",
+            "SeriesCode": "TESTA1",
+            "LineNumber": "1",
+            "LineDescription": "Invented line 1",
+            "TimePeriod": "2023",
+            "METRIC_NAME": "Current Dollars",
+            "CL_UNIT": "Level",
+            "UNIT_MULT": "6",
+            "DataValue": "4,002,023"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -138,6 +138,44 @@ tables, after client-side filters, and without the `UserID`:
 }
 ```
 
+## The values document: `dismal.bea.values` v1
+
+`dismal bea data DATASET ... --document` emits one versioned JSON document that
+a program can land as it is: BEA's current values as BEA's text, each row as BEA
+sent it, with the request that produced them. Its schema ships in the package,
+`src/dismal/bea/schemas/values.v1.schema.json` (`dismal.bea.contracts.schema_path()`).
+The rules of every contract document hold ([../output-formats.md](../output-formats.md#contract-documents)):
+values are text, never floats; the same responses give the same bytes; no key
+(the `UserID` is never echoed), no wall-clock time of dismal's; within version 1
+fields are only added.
+
+| Field | Meaning |
+| --- | --- |
+| `contract`, `contract_version`, `dismal_version` | `dismal.bea.values`, `1`, the dismal release that wrote it |
+| `request` | `method` (`GetData`), `dataset`, `parameters` (every parameter sent but the key, sorted by name, values as text: the year parameter included), `table_parameter` (`TableName` or `TableID`, `null` without `--table`), `tables` (one request each, [ADR 0015](../adr/0015-bea-per-table-requests-and-retries.md)) |
+| `filter` | the periods dismal kept ([ADR 0014](../adr/0014-bea-client-side-filtering.md)): `filtered_by` (`dismal`), `start` and `end` (`YYYY-MM`, or `null` when the years came from `Year=`), `frequencies` |
+| `response` | `requests`, and BEA's `Statistic` and `UTCProductionTime` (of the first request) as sent |
+| `messages` | what dismal noticed, such as data rows with no time period (they belong to no series, so they are counted here rather than dropped silently) |
+| `notes` | BEA's notes (`ref`, `text`), each once, in the order first sent |
+| `series` | in the order BEA first sent them: `series_id` (dismal's key, the dataset's identifying columns joined by `:`), `series_title`, `rows` |
+| `rows[]` | `time_period` (`2024`, `2024Q1`, `2024M03`), `value` (BEA's `DataValue`, verbatim: `"1,234,567"`, or a marker such as `"(D)"`), and `columns`: the data row exactly as BEA sent it; oldest first |
+
+BEA serves current values only, so the document has no real-time fields: a
+reader dates a value by observation or by its own rule, never as a vintage.
+
+The years come from `--start` and `--end` together, or from an explicit year
+parameter (`Year=2020,2021`, `Year=ALL`); the command never counts years from
+today's date. `--table`, `--frequency`, `--geo`, `--line`, `--industry` and
+`NAME=VALUE` apply; `--years`, `--latest`, `--notes`, `--layout wide`,
+`--descending`, `--raw`, `--columns` and any `--format` but `json` are refused
+(exit 2). A `DataValue` that is not text, or any column BEA sends as a JSON
+number with a fraction, stops the command with exit 3 and nothing on stdout.
+`--strict` exits 6 when no rows come back.
+
+```bash
+dismal bea data NIPA -t T10106 -F Q --start 2020 --end 2024 --document > real-gdp.bea.json
+```
+
 ## Other commands
 
 | Command | Columns |

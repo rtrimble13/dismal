@@ -28,9 +28,9 @@ jobs:
           uv venv --clear
           uv pip install -e ".[dev]"
       - name: Ruff (lint)
-        run: uv run ruff check src tests
+        run: uv run ruff check src tests scripts
       - name: Ruff (format)
-        run: uv run ruff format --check src tests
+        run: uv run ruff format --check src tests scripts
       - name: Mypy
         run: uv run mypy
 
@@ -43,8 +43,6 @@ jobs:
         python-version: ["3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0 # tags are needed for hatch-vcs to compute the version
       - uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
@@ -79,8 +77,6 @@ jobs:
     needs: [lint, test]
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: astral-sh/setup-uv@v5
       - name: Build sdist and wheel
         run: uv build

@@ -15,7 +15,7 @@ one source only are marked with that source and prefixed in their title.
 | [0003](0003-api-key-from-environment.md) | Shared | API key only from the environment | accepted |
 | [0004](0004-tidy-records-and-output-formats.md) | Shared | Tidy records as the canonical shape; JSON, JSONL, CSV, Parquet, table | accepted |
 | [0005](0005-fuzzy-search.md) | Shared | Offline fuzzy search over a curated catalog with RapidFuzz | accepted |
-| [0006](0006-version-from-git-tags.md) | Shared | Version derived from `vX.Y.Z` git tags; workflow-driven releases | accepted |
+| [0006](0006-version-from-git-tags.md) | Shared | Version derived from `vX.Y.Z` git tags; workflow-driven releases | superseded by [0021](0021-every-version-on-main-is-a-release.md) |
 | [0007](0007-linux-only-ci.md) | Shared | Linux-only GitHub Actions | accepted |
 | [0008](0008-stable-exit-codes-and-streams.md) | Shared | Stable exit codes; data on stdout, diagnostics on stderr | accepted |
 | [0009](0009-catalog-aliases.md) | Shared | Everyday-phrase aliases and small-word skipping in catalog search | accepted |
@@ -30,8 +30,8 @@ one source only are marked with that source and prefixed in their title.
 | [0018](0018-fred-server-side-windows-transformations-vintages.md) | FRED | Date windows, transformations, aggregation and vintages are the API's job | accepted |
 | [0019](0019-fred-per-series-requests-pagination-retries.md) | FRED | One request per series, pagination, retries, rate-limit mapping | accepted |
 | [0020](0020-fred-discovery-through-the-api.md) | FRED | Discovery through search, releases and categories, with cached metadata | accepted |
-| [0021](0021-every-version-on-main-is-a-release.md) | Shared | Every version on main is a release (supersedes 0006 on acceptance) | proposed |
-| [0022](0022-fred-full-vintage-and-release-calendar-output.md) | FRED | Full-vintage and release-calendar output | proposed |
+| [0021](0021-every-version-on-main-is-a-release.md) | Shared | Every version on main is a release (supersedes 0006) | accepted |
+| [0022](0022-fred-full-vintage-and-release-calendar-output.md) | FRED | Full-vintage and release-calendar output | accepted |
 
 To add one: copy the template below to `NNNN-short-title.md`, add a row here.
 Prefix the title with `BLS:`, `BEA:` or `FRED:` when the decision concerns one

@@ -1,7 +1,7 @@
 # 0021. Every version on main is a release
 
 Date: 2026-12-06
-Status: proposed
+Status: accepted (Gate B, 2026-12-06)
 
 ## Context
 
@@ -91,9 +91,11 @@ ships raises it, a CI gate holds it to that, and the merge publishes it.
    stands, plus this machinery. It gives fafnir a real version for its existing
    rate loader before the new FRED modes land in v0.2.0.
 
-This ADR supersedes [ADR 0006](0006-version-from-git-tags.md). ADR 0006 is
-marked "superseded by 0021" when this ADR is accepted, in the pull request that
-implements it, and not before.
+This ADR supersedes [ADR 0006](0006-version-from-git-tags.md). ADR 0006 was
+marked "superseded by 0021" when this ADR was accepted at Gate B (2026-12-06).
+Until the pull request that implements this ADR merges
+([#3](https://github.com/rtrimble13/dismal/issues/3)), the machinery and
+`docs/releasing.md` still work as ADR 0006 describes.
 
 ## Consequences
 
@@ -111,4 +113,4 @@ implements it, and not before.
 - When accepted, `docs/releasing.md`, the README's Features and Versioning
   sections, `docs/development.md` and `CHANGELOG.md`'s preamble are rewritten in
   the implementing pull request, which is milestone EI-1's first item
-  ([roadmap](../roadmap.md#d1-adopt-release-on-merge-and-publish-v010)).
+  ([#3](https://github.com/rtrimble13/dismal/issues/3)).

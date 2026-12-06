@@ -1,7 +1,7 @@
 # 0006. Version derived from `vX.Y.Z` git tags; workflow-driven releases
 
 Date: 2026-10-24
-Status: accepted
+Status: superseded by [0021](0021-every-version-on-main-is-a-release.md)
 
 ## Context
 

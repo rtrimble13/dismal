@@ -1,20 +1,22 @@
 # Roadmap: economic indicators (Operation Fafnir)
 
-- Status: **proposed**, awaiting the owner's Gate B approval. Nothing here is built,
-  and no issue, label or milestone has been created. ADR numbers are proposed and are
-  claimed when their pull request merges.
+- Status: **approved at Gate B, 2026-12-06; build not started.** Milestone
+  [EI-1](https://github.com/rtrimble13/dismal/milestone/1) and its issues are on GitHub;
+  the [draft issues](#draft-issues) are replaced by links to them.
 - Date: 2026-12-06.
 - Decisions it follows: the Gate A table of fafnir's
   `doc/plans/indicators-decision-brief.md` (rtrimble13/fafnir), in particular Q3 (a
   full-vintage dismal mode), Q10 (FRED first; BLS and BEA only where FRED lacks a
   series, and as a cross-check) and Q13 (dismal adopts release-on-merge).
-- ADRs proposed with it: [0021](adr/0021-every-version-on-main-is-a-release.md)
-  (every version on main is a release; supersedes 0006 on acceptance) and
+- ADRs accepted with it at Gate B:
+  [0021](adr/0021-every-version-on-main-is-a-release.md) (every version on main is a
+  release; supersedes 0006) and
   [0022](adr/0022-fred-full-vintage-and-release-calendar-output.md) (FRED: full-vintage
   and release-calendar output).
 
 ## Contents
 
+- [Gate B (2026-12-06)](#gate-b-2026-12-06)
 - [Why dismal is in this effort](#why-dismal-is-in-this-effort)
 - [Where dismal stands](#where-dismal-stands)
 - [Milestone EI-1 in detail](#milestone-ei-1-in-detail)
@@ -27,6 +29,40 @@
 
 Vendor claims are labelled **DOCUMENTED** (the vendor's own reference says so),
 **MEASURED** (observed and recorded) or **UNVERIFIED** (believed, not checked).
+
+## Gate B (2026-12-06)
+
+The owner approved the plan on 2026-12-06 with one change: "Drop the probit; approve
+the rest of Gate B." What that means here:
+
+- [ADR 0021](adr/0021-every-version-on-main-is-a-release.md) and
+  [ADR 0022](adr/0022-fred-full-vintage-and-release-calendar-output.md) are accepted
+  with their numbers, and [ADR 0006](adr/0006-version-from-git-tags.md) is superseded
+  by 0021. Until [#3](https://github.com/rtrimble13/dismal/issues/3) merges, releases
+  still work as ADR 0006 and [releasing.md](releasing.md) describe.
+- Milestone [EI-1](https://github.com/rtrimble13/dismal/milestone/1) and issues
+  [#3](https://github.com/rtrimble13/dismal/issues/3) to
+  [#12](https://github.com/rtrimble13/dismal/issues/12) are filed, with the labels the
+  drafts proposed.
+- **The recession probit is dropped**: none is built in any repository. dismal was
+  never going to build it, so nothing here changes. alpha-tango's
+  `recession-indicators` reports the real-time Sahm rule instead, cross-checked against
+  FRED's `SAHMREALTIME`, which is already in dismal's curated catalogue and is read
+  like any other series. EI-R15 (no forecasting models) stands.
+- The other decisions (the agent runs fafnir's `indicators sync` only with the owner's
+  authorisation per change; fafnir's `area:indicators` label; the fit and arima-garch
+  roadmap notes; fu's test-only statsmodels; the composites' base year 2016 and minimum
+  member share of one half) belong to other repositories and change nothing here.
+
+**Known item for EI-1: fafnir names a dismal version that never existed.** fafnir's host
+install guide (`doc/install_hetzner.md`) says its tests hold the `--raw` shape of dismal
+"0.0.1", and its rate-loader tests stub `dismal --version` as `dismal 0.0.1`
+(`test/fafnir/test_rates.py`, `test/fafnir/test_sources_fred.py`). dismal has never been
+tagged, so no 0.0.1 was released; an install reports a development version such as
+`0.0.1.dev4` (ADR 0006's hatch-vcs fallback). The first real version is v0.1.0
+([#3](https://github.com/rtrimble13/dismal/issues/3)). Correcting fafnir's references is
+fafnir's change, and [#12](https://github.com/rtrimble13/dismal/issues/12) checks that
+it is made when fafnir pins a release.
 
 ## Why dismal is in this effort
 
@@ -144,8 +180,8 @@ The vintage mode, the two release outputs and their contract tests merge as one 
 release (proposed **v0.2.0**; new commands and flags are a minor, per
 [releasing.md](releasing.md)). That is the version fafnir's EI-3 pins. The BLS and BEA
 contract follows as a later minor inside EI-1. Before v0.2.0 merges, the FRED probe
-(issue D2) has run, so the chunk size and the refusals are set from measurement rather
-than belief.
+(issue [#4](https://github.com/rtrimble13/dismal/issues/4)) has run, so the chunk size
+and the refusals are set from measurement rather than belief.
 
 ## How dismal supports later milestones
 
@@ -165,8 +201,9 @@ than belief.
    `version` check; one that changes only `docs/` passes and releases nothing.
 2. v0.1.0 is published by a merge, with its wheel; installing it reports `0.1.0`
    from `dismal --version`, `dismal version --short` and the distribution metadata.
-3. FRED's limits are recorded from a keyed probe (issue D2), each labelled MEASURED,
-   in ADR 0022's consequences and the FRED practitioner's guide.
+3. FRED's limits are recorded from a keyed probe (issue
+   [#4](https://github.com/rtrimble13/dismal/issues/4)), each labelled MEASURED, in ADR
+   0022's consequences and the FRED practitioner's guide.
 4. On synthetic fixtures: the vintage document for a series with more vintages than
    one chunk equals the document for the same series served unchunked; every value is
    text and `"."` stays `"."`; the same fixture gives identical bytes twice.
@@ -195,7 +232,7 @@ that every defect it finds is fixed by a dismal release, not worked around in fa
 | dismal work | Depends on | Blocks |
 |---|---|---|
 | Part 1, release-on-merge (v0.1.0) | Gate B | EI-P1's pinned install |
-| Parts 2 to 4 and 7 (v0.2.0) | Gate B; the FRED probe (D2), which needs a key | EI-3 (the loader), EI-6 (vendor modes), EI-8 (pilot) |
+| Parts 2 to 4 and 7 (v0.2.0) | Gate B; the FRED probe ([#4](https://github.com/rtrimble13/dismal/issues/4)), which needs a key | EI-3 (the loader), EI-6 (vendor modes), EI-8 (pilot) |
 | Part 5, catalogue | The Gate A inventory (fafnir's inventory file under EI-2 restates it; dismal does not wait for that file) | Nothing |
 | Part 6, BLS and BEA | EI-P1's `BLS_API_KEY` and `BEA_API_KEY` for any live check | EI-5's cross-check |
 
@@ -207,7 +244,7 @@ line and the published contracts.
 | Who | What |
 |---|---|
 | Owner | Approves this plan and the ADRs at Gate B; reviews and merges each pull request, which under ADR 0021 publishes a release; chooses the version in review |
-| Operator | Holds the keys: `FRED_API_KEY` (already on the host), `BLS_API_KEY` and `BEA_API_KEY` in `/etc/fafnir/fafnir.env` (EI-P1); runs the keyed FRED probe (D2) if no keyed session is available; installs the pinned dismal release on the host |
+| Operator | Holds the keys: `FRED_API_KEY` (already on the host), `BLS_API_KEY` and `BEA_API_KEY` in `/etc/fafnir/fafnir.env` (EI-P1); runs the keyed FRED probe ([#4](https://github.com/rtrimble13/dismal/issues/4)) if no keyed session is available; installs the pinned dismal release on the host |
 | Agent sessions | Write the code, the tests, the schemas and the docs on a branch, and open pull requests; never hold a key in a file, and never commit a fetched value |
 
 **Keys come only from the environment** (ADR 0003): `FRED_API_KEY`, `BLS_API_KEY`,
@@ -220,254 +257,31 @@ counts and shapes to its output, never values, and its output is not committed.
 | Risk | Label | Response |
 |---|---|---|
 | `output_type` 2 to 4 return silent nulls. FRED names the value fields of output types 2 and 3 after the series and vintage date (DOCUMENTED for XML attribute names on FRED's `series/observations` page), and `Observation.from_api` reads only `value` (`src/dismal/fred/models.py:54-66`), so such rows would read as empty, not fail. The test fake always answers `output_type: 1` (`tests/fred/conftest.py:436`) | The null behaviour is UNVERIFIED | Refuse every `output_type` except 1 in the library and the CLI until it is parsed and tested (ADR 0022 §3); a row with no `value` field stops the command |
-| A row with an unparseable date is dropped without a message | DOCUMENTED (code) | The vintage path raises instead (D3) |
-| FRED caps the vintage dates one request may cover. FRED's page states 2,000 for JSON (DOCUMENTED); whether an `output_type=1` real-time range counts against it, and whether an excess is an error or a silent truncation, is UNVERIFIED. ALFRED's keyless graph download truncates at 12 vintages a request (MEASURED, a website, not the API). Three core series have over 3,000 vintages (T10Y3M 3,174, T10YFF 3,172, BAA10Y 3,013; MEASURED from ALFRED) | UNVERIFIED for the API | Chunk by vintage date below the documented cap; check that every vintage date in the window starts at least one row; probe it with a key before v0.2.0 (D2) |
+| A row with an unparseable date is dropped without a message | DOCUMENTED (code) | The vintage path raises instead ([#5](https://github.com/rtrimble13/dismal/issues/5)) |
+| FRED caps the vintage dates one request may cover. FRED's page states 2,000 for JSON (DOCUMENTED); whether an `output_type=1` real-time range counts against it, and whether an excess is an error or a silent truncation, is UNVERIFIED. ALFRED's keyless graph download truncates at 12 vintages a request (MEASURED, a website, not the API). Three core series have over 3,000 vintages (T10Y3M 3,174, T10YFF 3,172, BAA10Y 3,013; MEASURED from ALFRED) | UNVERIFIED for the API | Chunk by vintage date below the documented cap; check that every vintage date in the window starts at least one row; probe it with a key before v0.2.0 ([#4](https://github.com/rtrimble13/dismal/issues/4)) |
 | FRED clips a period's `realtime_start` and `realtime_end` to the requested window. dismal's own example of a current-vintage request shows today's date in both ([fred/output-formats.md](fred/output-formats.md#--raw)) | UNVERIFIED for a range | The full range is the default; a window is named in the document; chunk boundaries are joined by a stated rule (ADR 0022 §5) |
 | The rate limit: 120 requests a minute | DOCUMENTED in dismal (`client.py:72-74`); live figure UNVERIFIED | One series is one or a few requests; the backfill's pace is fafnir's |
-| fafnir's rate loader breaks on a change to `--raw` | — | The shape is frozen by a test (D7) |
+| fafnir's rate loader breaks on a change to `--raw` | — | The shape is frozen by a test ([#9](https://github.com/rtrimble13/dismal/issues/9)) |
 | A release is published by every merge that touches `src/` | — | The gate names the rule; the bump is chosen in review |
 | Release dates carry no time of day | The fields FRED documents for `/release/dates` are a release id, name and date | fafnir's release time (Gate A Q8) comes from its registry, not from dismal |
 
 ## Draft issues
 
-These are drafts for Gate B. None is filed. Labels: dismal has GitHub's default labels
-only, so the labels below are **proposed**, on fafnir's scheme: `type:feature`,
-`type:release`, `type:test`, `type:measure`, `source:fred`, `source:bls`,
-`source:bea`, `owner:operator`, `critical-path`, `size:S|M|L`. Milestone `EI-1` is
-created at Gate B.
+The drafts proposed for Gate B were approved on 2026-12-06 and filed on milestone
+[EI-1](https://github.com/rtrimble13/dismal/milestone/1); each issue now holds its goal,
+acceptance criteria, dependencies, files and docs, and is where work and any change of
+scope are recorded. The labels were created in dismal for them (it had GitHub's defaults
+only).
 
-### D1. Adopt release-on-merge and publish v0.1.0
-
-- **Goal:** every version on `main` is a release (ADR 0021), so fafnir can pin one.
-- **Acceptance criteria:**
-  - `__version__ = "0.1.0"` in `src/dismal/__init__.py` is the only place the number
-    is written; `pyproject.toml` reads it (hatch's `path` version source), and
-    `hatch-vcs` and `src/dismal/_version.py` are gone.
-  - `scripts/check_version.py` and `.github/workflows/version.yml` fail a pull request
-    that changes `src/` or `pyproject.toml` and keeps the version, or lowers it, or
-    changes a contract's `contract_version` without raising the major version; they
-    pass a docs-only pull request. Unit tests cover each rule.
-  - `.github/workflows/release.yml` runs on push to `main`: if `v<__version__>` has no
-    GitHub release, it builds, installs the wheel in a clean environment, checks
-    `dismal version --short` and the metadata say the number, runs the tests against
-    the wheel, and creates the tag and the release at that commit with the wheel and
-    sdist; otherwise it finishes in seconds.
-  - `make bump BUMP=…` sets the version from `main`'s and dates `CHANGELOG.md`'s
-    `[Unreleased]`; it refuses to run on `main` and never commits, tags or pushes.
-  - The Bump version workflow, `scripts/next_version.py`, `make release` and
-    `make release-dry` are removed; the tag-push trigger is removed.
-  - ADR 0021 accepted; ADR 0006 marked "superseded by 0021".
-  - Merging publishes v0.1.0.
-- **Dependencies:** Gate B.
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R4, EI-R9, EI-R11.
-- **Files likely touched:** `src/dismal/__init__.py`, `pyproject.toml`,
-  `scripts/check_version.py`, `scripts/bump_version.py`, `scripts/changelog_release.py`,
-  `scripts/next_version.py` (removed), `Makefile`, `.github/workflows/version.yml`,
-  `.github/workflows/release.yml`, `.github/workflows/bump-version.yml` (removed),
-  `tests/test_check_version.py`, `tests/test_version.py`.
-- **Docs to update:** `docs/releasing.md`, `README.md` (Features, Versioning),
-  `docs/development.md`, `CHANGELOG.md`, `docs/adr/0006-version-from-git-tags.md`,
-  `docs/adr/0021-every-version-on-main-is-a-release.md`, `docs/adr/README.md`.
-- **Labels:** `type:release`, `critical-path`, `size:M`.
-
-### D2. Probe FRED's vintage limits with a key
-
-- **Goal:** replace the UNVERIFIED limits in ADR 0022 with measurements before the
-  vintage mode is released.
-- **Acceptance criteria:**
-  - With `FRED_API_KEY` from the environment, one `output_type=1` request over
-    `1776-07-04`..`9999-12-31` is made for each of T10Y3M (over 3,000 vintages),
-    PAYEMS and GDPC1; recorded per series: HTTP status, error text if any, rows, distinct
-    `realtime_start` values, and the number of `/series/vintagedates` dates in the
-    window that start no row.
-  - The same for a window `[D, 9999-12-31]` with `D` inside a period, recording whether
-    the period's reported `realtime_start` is `D` (clipping).
-  - One `output_type=2` request recorded for its field names only, confirming or
-    refuting the silent-null risk.
-  - One `/release/dates` request with a narrow `realtime_start`/`realtime_end`,
-    recording whether the window bounds the release dates returned.
-  - The results (counts, field names, status codes; no values) are written into ADR
-    0022's consequences and `docs/fred/practitioners-guide.md`, each labelled MEASURED
-    with its date.
-- **Dependencies:** a FRED key in a session or on the host.
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R2, EI-R10, EI-R14.
-- **Files likely touched:** none in `src/`; a throwaway script outside the repository.
-- **Docs to update:** `docs/adr/0022-fred-full-vintage-and-release-calendar-output.md`,
-  `docs/fred/practitioners-guide.md`.
-- **Labels:** `type:measure`, `source:fred`, `owner:operator` (unless a keyed session
-  runs it), `critical-path`, `size:S`.
-
-### D3. Refuse unparsed `output_type` values and stop dropping rows
-
-- **Goal:** the FRED observations path never returns a null or skips a row it did not
-  understand.
-- **Acceptance criteria:**
-  - `FREDClient.observations(output_type=2|3|4)` raises `ValueError` naming ADR 0022;
-    the CLI has no way to send them.
-  - A row without a `date`, with an unparseable date, or without a `value` field raises
-    a `FREDAPIError` (exit 3) naming the series and the row's position, in the vintage
-    path; whether the existing `data` path does the same is decided in the pull request
-    and recorded in `CHANGELOG.md`.
-  - `ReleaseDate.from_api` no longer defaults a missing `release_id` to `0`.
-  - Tests with fixtures that carry each malformed row.
-- **Dependencies:** none.
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R10.
-- **Files likely touched:** `src/dismal/fred/client.py`, `src/dismal/fred/models.py`,
-  `tests/fred/test_client.py`, `tests/fred/conftest.py`.
-- **Docs to update:** `docs/fred/python-api.md`, `CHANGELOG.md`.
-- **Labels:** `type:feature`, `source:fred`, `critical-path`, `size:S`.
-
-### D4. Full-vintage FRED mode with the `dismal.fred.vintages` contract
-
-- **Goal:** one command returns every real-time period of a series, as FRED's text,
-  in a versioned document fafnir can land as it is.
-- **Acceptance criteria:**
-  - `dismal fred data ID --vintages all --format json` and
-    `dismal fred data ID --realtime-start D --realtime-end D --format json` emit the
-    document of ADR 0022 §6, one series per call.
-  - Refused with exit 2: more than one series; `--as-of`, `--latest`, `--years`,
-    `--units` other than `lin`, `--frequency`, `--aggregation`, `--layout wide`,
-    `--raw`; a window whose end precedes its start.
-  - Chunking by vintage date (ADR 0022 §5) with the chunk size from D2; the chunks
-    are named in the document; boundary periods are joined by the stated rule.
-  - Every vintage date in the window starts at least one row, or the command fails
-    (exit 3) naming the dates, if D2 confirms the rule holds; otherwise the dates are
-    listed in `messages`.
-  - Values are FRED's text; no float is computed on this path.
-  - Rows are sorted by `(date, realtime_start)`; the document holds no wall-clock time.
-- **Dependencies:** D2, D3.
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R2, EI-R3, EI-R4, EI-R5.
-- **Files likely touched:** `src/dismal/fred/cli/data.py`, `src/dismal/fred/client.py`,
-  `src/dismal/fred/models.py`, `src/dismal/fred/contracts.py` (new),
-  `src/dismal/fred/schemas/vintages.v1.schema.json` (new), `tests/fred/`.
-- **Docs to update:** `docs/fred/usage.md`, `docs/fred/output-formats.md`,
-  `docs/fred/agents.md`, `docs/agents.md`, `docs/fred/practitioners-guide.md`,
-  `CHANGELOG.md`.
-- **Labels:** `type:feature`, `source:fred`, `critical-path`, `size:L`.
-
-### D5. Series-to-release lookup
-
-- **Goal:** fafnir can learn which release publishes a series, to join it to the
-  release calendar.
-- **Acceptance criteria:**
-  - `dismal fred series release ID --format json` emits `dismal.fred.series_release`
-    version 1 (ADR 0022 §7); other formats emit the rows for people.
-  - An unknown series exits 3 with FRED's message; a series with more than one release
-    row in the window lists every one.
-- **Dependencies:** D7 (the harness).
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R3, EI-R4.
-- **Files likely touched:** `src/dismal/fred/cli/discover.py`,
-  `src/dismal/fred/client.py`, `src/dismal/fred/schemas/series_release.v1.schema.json`
-  (new), `tests/fred/`.
-- **Docs to update:** `docs/fred/usage.md`, `docs/fred/output-formats.md`,
-  `docs/fred/agents.md`, `CHANGELOG.md`.
-- **Labels:** `type:feature`, `source:fred`, `critical-path`, `size:S`.
-
-### D6. The per-release calendar over an explicit window
-
-- **Goal:** release dates for one release between two given dates, with nothing
-  counted from today.
-- **Acceptance criteria:**
-  - `dismal fred releases calendar RELEASE_ID --start D --end D --format json` emits
-    `dismal.fred.release_calendar` version 1 (ADR 0022 §8); both dates are required
-    (exit 2 otherwise).
-  - It asks `/release/dates` with `include_release_dates_with_no_data=true`, so
-    scheduled future dates are included, and records that choice in the document.
-  - If D2 shows the real-time parameters do not bound the dates returned, dismal asks
-    for the release's full list and keeps the window's dates, and the document says
-    so (`filtered_by: "dismal"`).
-  - `releases dates --days N` is unchanged.
-- **Dependencies:** D2, D7.
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R3, EI-R4, EI-R5.
-- **Files likely touched:** `src/dismal/fred/cli/discover.py`,
-  `src/dismal/fred/client.py`, `src/dismal/fred/models.py`,
-  `src/dismal/fred/schemas/release_calendar.v1.schema.json` (new), `tests/fred/`.
-- **Docs to update:** `docs/fred/usage.md`, `docs/fred/output-formats.md`,
-  `docs/fred/agents.md`, `CHANGELOG.md`.
-- **Labels:** `type:feature`, `source:fred`, `critical-path`, `size:M`.
-
-### D7. Contract tests on synthetic recorded fixtures
-
-- **Goal:** every contract is held, byte for byte and by schema, by tests that need no
-  network and hold no vendor data.
-- **Acceptance criteria:**
-  - Fixture responses under `tests/fred/fixtures/contracts/`, written by hand, with
-    invented ids (`TESTM1`, `TESTD1`, …) and invented values, each with a comment field
-    saying so; they cover: a monthly series with revisions, a daily series with more
-    vintages than one chunk, a `"."` value, an open period (`9999-12-31`), a clipped
-    window, and each malformed row of D3.
-  - Each fixture's emitted document equals a committed expected file and validates
-    against the shipped schema; running it twice gives identical bytes.
-  - A test freezes today's `dismal fred data --raw` shape, which fafnir's rate loader
-    parses.
-  - A test fails if a file under `tests/` holds a known real FRED series id together
-    with an observation value (a guard against committing vendor data).
-- **Dependencies:** none; D4 to D6 add their fixtures to it.
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R10.
-- **Files likely touched:** `tests/fred/conftest.py`, `tests/fred/test_contracts.py`
-  (new), `tests/fred/fixtures/contracts/` (new), `pyproject.toml` (a schema validator
-  in the `dev` extra).
-- **Docs to update:** `docs/development.md` (how to add a fixture).
-- **Labels:** `type:test`, `source:fred`, `critical-path`, `size:M`.
-
-### D8. Catalogue entries for the approved inventory
-
-- **Goal:** `dismal fred search` finds every approved core series and input.
-- **Acceptance criteria:** entries for AWHMAN, ACOGNO, NEWORDER, T10YFF,
-  NOCDFSA066MSFRBPHI, BAA10Y, W875RX1, CMRMTSPL, CFNAIMA3, USPHCI, UEMPMEAN, ULCMFG,
-  MPRIME, CUSR0000SAS and USRECM, each verified with `dismal fred series info`; the
-  search tests find each by id and title and create no new match for the existing
-  pinned queries.
-- **Dependencies:** Gate B's approved inventory.
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R8.
-- **Files likely touched:** `src/dismal/fred/data/series_catalog.json`,
-  `tests/fred/test_search_catalog.py`.
-- **Docs to update:** `docs/fred/series-ids.md`, `CHANGELOG.md`.
-- **Labels:** `type:feature`, `source:fred`, `size:S`.
-
-### D9. BLS and BEA current-value contracts
-
-- **Goal:** fafnir can read a BLS or BEA series FRED lacks, and cross-check a FRED
-  series against its agency, through a versioned document with the agency's text
-  values.
-- **Acceptance criteria:**
-  - `dismal bls data` and `dismal bea data` can emit `dismal.bls.values` and
-    `dismal.bea.values` version 1: the request, the agency's text values, footnotes,
-    and the dismal version; no float on the path.
-  - Schemas, synthetic fixtures and contract tests as in D7.
-  - A live check of each with its key, recorded as counts only.
-  - An ADR if a BLS or BEA decision (ADRs 0011 to 0017) changes.
-- **Dependencies:** D7; EI-P1's `BLS_API_KEY` and `BEA_API_KEY` for the live check.
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R4, EI-R13, EI-R15.
-- **Files likely touched:** `src/dismal/bls/cli/data.py`, `src/dismal/bls/models.py`,
-  `src/dismal/bea/cli/data.py`, `src/dismal/bea/models.py`, `src/dismal/core/`,
-  schemas under each source, `tests/bls/`, `tests/bea/`.
-- **Docs to update:** `docs/bls/output-formats.md`, `docs/bea/output-formats.md`,
-  `docs/bls/agents.md`, `docs/bea/agents.md`, `CHANGELOG.md`.
-- **Labels:** `type:feature`, `source:bls`, `source:bea`, `size:M`.
-
-### D10. Release v0.2.0 and hand the pin to fafnir
-
-- **Goal:** the version fafnir's EI-3 depends on is published and installed.
-- **Acceptance criteria:**
-  - D3 to D7 merged; the pull request that completes them raises the version to
-    0.2.0, and its merge publishes v0.2.0.
-  - fafnir's EI-3 issue names v0.2.0 and the three contract versions it parses.
-  - The operator installs v0.2.0 into `/opt/dismal/.venv` on the host and records
-    `dismal --version` (EI-P1).
-- **Dependencies:** D1 to D7.
-- **Milestone:** EI-1.
-- **R-IDs:** EI-R4, EI-R9.
-- **Files likely touched:** `src/dismal/__init__.py`, `CHANGELOG.md`.
-- **Docs to update:** `CHANGELOG.md`.
-- **Labels:** `type:release`, `owner:operator` (the host install), `critical-path`,
-  `size:S`.
+| Draft | Issue | Title | Labels |
+|---|---|---|---|
+| D1 | [#3](https://github.com/rtrimble13/dismal/issues/3) | Adopt release-on-merge and publish v0.1.0 | `type:release`, `critical-path`, `size:M` |
+| D2 | [#4](https://github.com/rtrimble13/dismal/issues/4) | Probe FRED's vintage limits with a key | `type:measure`, `source:fred`, `owner:operator`, `critical-path`, `size:S` |
+| D3 | [#5](https://github.com/rtrimble13/dismal/issues/5) | Refuse unparsed `output_type` values and stop dropping rows | `type:feature`, `source:fred`, `critical-path`, `size:S` |
+| D4 | [#6](https://github.com/rtrimble13/dismal/issues/6) | Full-vintage FRED mode with the `dismal.fred.vintages` contract | `type:feature`, `source:fred`, `critical-path`, `size:L` |
+| D5 | [#7](https://github.com/rtrimble13/dismal/issues/7) | Series-to-release lookup | `type:feature`, `source:fred`, `critical-path`, `size:S` |
+| D6 | [#8](https://github.com/rtrimble13/dismal/issues/8) | The per-release calendar over an explicit window | `type:feature`, `source:fred`, `critical-path`, `size:M` |
+| D7 | [#9](https://github.com/rtrimble13/dismal/issues/9) | Contract tests on synthetic recorded fixtures | `type:test`, `source:fred`, `critical-path`, `size:M` |
+| D8 | [#10](https://github.com/rtrimble13/dismal/issues/10) | Catalogue entries for the approved inventory | `type:feature`, `source:fred`, `size:S` |
+| D9 | [#11](https://github.com/rtrimble13/dismal/issues/11) | BLS and BEA current-value contracts | `type:feature`, `source:bls`, `source:bea`, `size:M` |
+| D10 | [#12](https://github.com/rtrimble13/dismal/issues/12) | Release v0.2.0 and hand the pin to fafnir | `type:release`, `owner:operator`, `critical-path`, `size:S` |

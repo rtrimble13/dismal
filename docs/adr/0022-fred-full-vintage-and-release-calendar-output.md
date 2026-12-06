@@ -1,7 +1,7 @@
 # 0022. FRED: full-vintage and release-calendar output
 
 Date: 2026-12-06
-Status: proposed
+Status: accepted (Gate B, 2026-12-06)
 
 ## Context
 
@@ -123,7 +123,7 @@ What FRED says (each labelled):
    `realtime_start`. A row whose `realtime_start` equals the requested
    `realtime_start` may have begun earlier (the clipping above); the document
    names the window so a reader can tell, and what to do about it is the reader's
-   rule (fafnir's vintage standard, its proposed ADR 0032).
+   rule (fafnir's vintage standard, its ADR 0032).
 
 5. **Chunking by vintage date.** dismal first asks `/series/vintagedates` for the
    window (paged, as `vintage_dates()` already does). If the window holds no more
@@ -132,8 +132,9 @@ What FRED says (each labelled):
    *k* runs from its group's first vintage date (the window's start, for the
    first) to the day before the next group's first vintage date (the window's
    end, for the last). Each chunk is paged at 100,000 rows.
-   - The chunk size is 1,000 until the keyed probe (roadmap issue D2) measures the
-     real limit. 1,000 is a choice: half FRED's documented 2,000.
+   - The chunk size is 1,000 until the keyed probe
+     ([#4](https://github.com/rtrimble13/dismal/issues/4)) measures the real limit.
+     1,000 is a choice: half FRED's documented 2,000.
    - Where a chunk boundary clips a period, the period comes back as two rows: one
      in chunk *k* ending on its last day, one in chunk *k+1* starting on its first
      day, same `date`, same `value`. dismal joins such a pair into one row. Two rows

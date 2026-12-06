@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -61,6 +62,17 @@ class Replay:
         assert self.served == len(self.exchanges), (
             f"{len(self.exchanges) - self.served} recorded exchange(s) never requested"
         )
+
+
+def plain(text: str) -> str:
+    """A usage error as words: no ANSI styling, no panel border, one space between words.
+
+    Typer draws errors in a Rich panel and styles option names when it thinks it is
+    writing to a terminal, which it assumes on CI (``GITHUB_ACTIONS``), so a phrase
+    such as ``--years`` arrives split by escape codes and can wrap across lines.
+    """
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+    return " ".join(re.sub(r"[\u2500-\u257f]", " ", text).split())
 
 
 def load_fixture(directory: Path, name: str) -> dict[str, Any]:

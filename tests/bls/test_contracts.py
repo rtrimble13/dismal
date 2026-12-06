@@ -23,7 +23,7 @@ import dismal
 from dismal.bls import contracts
 from dismal.bls.cli import app
 from dismal.bls.cli._common import State
-from tests.agency_contracts import Replay, check_expected, floats_in, load_fixture, validate
+from tests.agency_contracts import Replay, check_expected, floats_in, load_fixture, plain, validate
 
 runner = CliRunner()
 FIXTURES_DIR = Path(__file__).parent / "fixtures" / "contracts"
@@ -150,7 +150,7 @@ def test_document_refuses_flags_it_does_not_carry(extra: list[str], phrase: str)
     fake = Replay([], recorded, KEY)
     result = runner.invoke(app, args, obj=State(transport=fake.transport))
     assert result.exit_code == 2, result.output
-    assert phrase in result.stderr
+    assert phrase in plain(result.stderr)
     assert fake.served == 0 and not fake.mismatches
 
 

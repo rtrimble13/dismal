@@ -15,6 +15,12 @@ is intentionally terse; link to it from your skill instead of copying it.
 - **Series ids are upper-cased and de-duplicated**; order of output follows the
   order given.
 - **Rows are chronological** per series unless `--descending`.
+- **For a program that lands values, use `--document`**: the versioned
+  `dismal.bls.values` v1 document keeps BLS's text values and footnotes, the
+  request and the window, validates against the schema the package ships, and
+  never reads today's date (`--start` and `--end` are required). Check
+  `contract` and `contract_version` before reading
+  ([output-formats.md](output-formats.md#the-values-document-dismalblsvalues-v1)).
 - **Nothing is cached except metadata** (survey list, flat files). Every
   `dismal bls data` call hits the API.
 

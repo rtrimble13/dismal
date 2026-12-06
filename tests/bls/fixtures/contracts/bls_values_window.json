@@ -1,0 +1,305 @@
+{
+  "comment": "Synthetic: ids and values are invented, not BLS data. Two series over 2023-03..2024-06: the API is asked for whole years and dismal keeps the window; a '-' marker and footnotes stay as BLS's text.",
+  "args": [
+    "data",
+    "TSTM00000001",
+    "TSTQ00000001",
+    "--document",
+    "--start",
+    "2023-03",
+    "--end",
+    "2024-06"
+  ],
+  "exit_code": 0,
+  "exchanges": [
+    {
+      "payload": {
+        "seriesid": [
+          "TSTM00000001",
+          "TSTQ00000001"
+        ],
+        "startyear": "2023",
+        "endyear": "2024"
+      },
+      "status": 200,
+      "body": {
+        "status": "REQUEST_SUCCEEDED",
+        "responseTime": 41,
+        "message": [],
+        "Results": {
+          "series": [
+            {
+              "seriesID": "TSTM00000001",
+              "data": [
+                {
+                  "year": "2024",
+                  "period": "M09",
+                  "periodName": "September",
+                  "value": "102.9",
+                  "footnotes": [
+                    {
+                      "code": "P",
+                      "text": "preliminary"
+                    }
+                  ],
+                  "latest": "true"
+                },
+                {
+                  "year": "2024",
+                  "period": "M08",
+                  "periodName": "August",
+                  "value": "102.8",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2024",
+                  "period": "M07",
+                  "periodName": "July",
+                  "value": "102.7",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2024",
+                  "period": "M06",
+                  "periodName": "June",
+                  "value": "-",
+                  "footnotes": [
+                    {
+                      "code": "",
+                      "text": "Data unavailable due to an invented lapse."
+                    }
+                  ]
+                },
+                {
+                  "year": "2024",
+                  "period": "M05",
+                  "periodName": "May",
+                  "value": "102.5",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2024",
+                  "period": "M04",
+                  "periodName": "April",
+                  "value": "102.4",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2024",
+                  "period": "M03",
+                  "periodName": "March",
+                  "value": "102.3",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2024",
+                  "period": "M02",
+                  "periodName": "February",
+                  "value": "102.2",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2024",
+                  "period": "M01",
+                  "periodName": "January",
+                  "value": "102.1",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M12",
+                  "periodName": "December",
+                  "value": "101.2",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M11",
+                  "periodName": "November",
+                  "value": "101.1",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M10",
+                  "periodName": "October",
+                  "value": "101.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M09",
+                  "periodName": "September",
+                  "value": "100.9",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M08",
+                  "periodName": "August",
+                  "value": "100.8",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M07",
+                  "periodName": "July",
+                  "value": "100.7",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M06",
+                  "periodName": "June",
+                  "value": "100.6",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M05",
+                  "periodName": "May",
+                  "value": "100.5",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M04",
+                  "periodName": "April",
+                  "value": "100.4",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M03",
+                  "periodName": "March",
+                  "value": "100.3",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M02",
+                  "periodName": "February",
+                  "value": "100.2",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M01",
+                  "periodName": "January",
+                  "value": "100.1",
+                  "footnotes": [
+                    {}
+                  ]
+                }
+              ]
+            },
+            {
+              "seriesID": "TSTQ00000001",
+              "data": [
+                {
+                  "year": "2024",
+                  "period": "Q03",
+                  "periodName": "3th Quarter",
+                  "value": "53.25",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2024",
+                  "period": "Q02",
+                  "periodName": "2th Quarter",
+                  "value": "52.25",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2024",
+                  "period": "Q01",
+                  "periodName": "1th Quarter",
+                  "value": "51.25",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "Q04",
+                  "periodName": "4th Quarter",
+                  "value": "54.25",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "Q03",
+                  "periodName": "3th Quarter",
+                  "value": "53.25",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "Q02",
+                  "periodName": "2th Quarter",
+                  "value": "52.25",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "Q01",
+                  "periodName": "1th Quarter",
+                  "value": "51.25",
+                  "footnotes": [
+                    {}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

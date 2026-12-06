@@ -1,0 +1,218 @@
+{
+  "contract": "dismal.bls.values",
+  "contract_version": 1,
+  "dismal_version": "@DISMAL_VERSION@",
+  "request": {
+    "endpoint": "timeseries/data",
+    "series_ids": [
+      "TSTM00000001",
+      "TSTQ00000001"
+    ],
+    "start_year": 2023,
+    "end_year": 2024,
+    "annual_average": false
+  },
+  "filter": {
+    "filtered_by": "dismal",
+    "start": "2023-03",
+    "end": "2024-06",
+    "frequencies": null
+  },
+  "response": {
+    "requests": 1
+  },
+  "messages": [],
+  "series": [
+    {
+      "series_id": "TSTM00000001",
+      "observations": [
+        {
+          "year": "2023",
+          "period": "M03",
+          "period_name": "March",
+          "value": "100.3",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "M04",
+          "period_name": "April",
+          "value": "100.4",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "M05",
+          "period_name": "May",
+          "value": "100.5",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "M06",
+          "period_name": "June",
+          "value": "100.6",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "M07",
+          "period_name": "July",
+          "value": "100.7",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "M08",
+          "period_name": "August",
+          "value": "100.8",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "M09",
+          "period_name": "September",
+          "value": "100.9",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "M10",
+          "period_name": "October",
+          "value": "101.0",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "M11",
+          "period_name": "November",
+          "value": "101.1",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "M12",
+          "period_name": "December",
+          "value": "101.2",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2024",
+          "period": "M01",
+          "period_name": "January",
+          "value": "102.1",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2024",
+          "period": "M02",
+          "period_name": "February",
+          "value": "102.2",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2024",
+          "period": "M03",
+          "period_name": "March",
+          "value": "102.3",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2024",
+          "period": "M04",
+          "period_name": "April",
+          "value": "102.4",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2024",
+          "period": "M05",
+          "period_name": "May",
+          "value": "102.5",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2024",
+          "period": "M06",
+          "period_name": "June",
+          "value": "-",
+          "latest": false,
+          "footnotes": [
+            {
+              "code": "",
+              "text": "Data unavailable due to an invented lapse."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "series_id": "TSTQ00000001",
+      "observations": [
+        {
+          "year": "2023",
+          "period": "Q01",
+          "period_name": "1th Quarter",
+          "value": "51.25",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "Q02",
+          "period_name": "2th Quarter",
+          "value": "52.25",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "Q03",
+          "period_name": "3th Quarter",
+          "value": "53.25",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2023",
+          "period": "Q04",
+          "period_name": "4th Quarter",
+          "value": "54.25",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2024",
+          "period": "Q01",
+          "period_name": "1th Quarter",
+          "value": "51.25",
+          "latest": false,
+          "footnotes": []
+        },
+        {
+          "year": "2024",
+          "period": "Q02",
+          "period_name": "2th Quarter",
+          "value": "52.25",
+          "latest": false,
+          "footnotes": []
+        }
+      ]
+    }
+  ]
+}

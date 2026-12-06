@@ -1,0 +1,41 @@
+{
+  "contract": "dismal.bls.values",
+  "contract_version": 1,
+  "dismal_version": "@DISMAL_VERSION@",
+  "request": {
+    "endpoint": "timeseries/data",
+    "series_ids": [
+      "TSTM00000001"
+    ],
+    "start_year": 2023,
+    "end_year": 2023,
+    "annual_average": true
+  },
+  "filter": {
+    "filtered_by": "dismal",
+    "start": "2023-01",
+    "end": "2023-12",
+    "frequencies": [
+      "annual"
+    ]
+  },
+  "response": {
+    "requests": 1
+  },
+  "messages": [],
+  "series": [
+    {
+      "series_id": "TSTM00000001",
+      "observations": [
+        {
+          "year": "2023",
+          "period": "M13",
+          "period_name": "Annual",
+          "value": "100.65",
+          "latest": false,
+          "footnotes": []
+        }
+      ]
+    }
+  ]
+}

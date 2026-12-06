@@ -1,0 +1,307 @@
+{
+  "comment": "Synthetic: ids and values are invented, not BLS data. 25 years exceed the keyed 20-year limit: two requests, one document; an empty series is listed, and BLS's message is kept.",
+  "args": [
+    "data",
+    "TSTA00000001",
+    "TSTX00000001",
+    "--document",
+    "--start",
+    "2000",
+    "--end",
+    "2024"
+  ],
+  "exit_code": 0,
+  "stderr": [
+    "No Data Available for Series TSTX00000001",
+    "no observations returned for TSTX00000001"
+  ],
+  "exchanges": [
+    {
+      "payload": {
+        "seriesid": [
+          "TSTA00000001",
+          "TSTX00000001"
+        ],
+        "startyear": "2000",
+        "endyear": "2019"
+      },
+      "status": 200,
+      "body": {
+        "status": "REQUEST_SUCCEEDED",
+        "responseTime": 41,
+        "message": [
+          "No Data Available for Series TSTX00000001 Year: 2000-2019"
+        ],
+        "Results": {
+          "series": [
+            {
+              "seriesID": "TSTA00000001",
+              "data": [
+                {
+                  "year": "2019",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "29.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2018",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "28.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2017",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "27.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2016",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "26.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2015",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "25.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2014",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "24.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2013",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "23.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2012",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "22.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2011",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "21.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2010",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "20.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2009",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "19.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2008",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "18.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2007",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "17.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2006",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "16.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2005",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "15.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2004",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "14.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2003",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "13.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2002",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "12.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2001",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "11.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2000",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "10.0",
+                  "footnotes": [
+                    {}
+                  ]
+                }
+              ]
+            },
+            {
+              "seriesID": "TSTX00000001",
+              "data": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "payload": {
+        "seriesid": [
+          "TSTA00000001",
+          "TSTX00000001"
+        ],
+        "startyear": "2020",
+        "endyear": "2024"
+      },
+      "status": 200,
+      "body": {
+        "status": "REQUEST_SUCCEEDED",
+        "responseTime": 41,
+        "message": [
+          "No Data Available for Series TSTX00000001 Year: 2020-2024"
+        ],
+        "Results": {
+          "series": [
+            {
+              "seriesID": "TSTA00000001",
+              "data": [
+                {
+                  "year": "2024",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "34.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "33.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2022",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "32.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2021",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "31.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2020",
+                  "period": "A01",
+                  "periodName": "Annual",
+                  "value": "30.0",
+                  "footnotes": [
+                    {}
+                  ]
+                }
+              ]
+            },
+            {
+              "seriesID": "TSTX00000001",
+              "data": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

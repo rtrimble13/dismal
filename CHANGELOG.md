@@ -47,8 +47,18 @@ that changes what ships writes its changes under *Unreleased* and runs
   ([#9](https://github.com/rtrimble13/dismal/issues/9)); see
   [docs/development.md](docs/development.md#contract-fixtures).
 
+- `dismal bls data SERIES_ID... --document --start P --end P` emits the
+  versioned `dismal.bls.values` v1 document: the request, the whole years
+  asked of the API and dismal's filter on them, BLS's messages, and each
+  series' values and footnotes as BLS's text, with no float on the path
+  ([#11](https://github.com/rtrimble13/dismal/issues/11)). Its schema ships
+  as `dismal/bls/schemas/values.v1.schema.json`.
+
 ### Changed
 
+- BLS data rows are parsed strictly: a row without a four-digit year, a
+  value, or a period code BLS defines stops `dismal bls data` with exit 3
+  (`BLSMalformedResponseError`) instead of an unhandled error.
 - FRED rows are parsed strictly ([ADR 0022](docs/adr/0022-fred-full-vintage-and-release-calendar-output.md)
   §6, [#9](https://github.com/rtrimble13/dismal/issues/9)): an observation
   without a date, with a date that does not parse, or without a value, a

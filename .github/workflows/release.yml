@@ -1,65 +1,144 @@
-# Builds and publishes a release for a vX.Y.Z tag.
+# Publishes the version on main when it has no GitHub release yet (ADR 0021 §5).
 #
-# Triggered either by pushing a tag by hand (`git tag -a v1.2.3 && git push --tags`)
-# or by the "Bump version" workflow, which creates the tag and then calls this
-# workflow (a tag pushed with GITHUB_TOKEN does not fire `push` events itself).
+# Every version that reaches main is a release: the pull request chose the
+# number (make bump) and the version gate held it to the rules. On each push to
+# main this finds whether v<__version__> is published; if it is, the run stops
+# in seconds. Otherwise it builds the sdist and wheel, installs the wheel in a
+# clean environment, checks that `dismal version --short` and the distribution
+# metadata say the number, runs the test suite against the installed wheel, and
+# creates the tag and the GitHub release at the pushed commit with the wheel and
+# sdist attached and the version's CHANGELOG.md section as its text. Never tag by
+# hand: a tag pushed by hand releases nothing.
 name: Release
 
 on:
   push:
-    tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
-  workflow_call:
-    inputs:
-      tag:
-        description: "Tag to release, e.g. v1.2.3"
-        required: true
-        type: string
+    branches: [main]
+  # By hand from the Actions tab, after a transient failure; main only.
+  workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write # PyPI trusted publishing (only used when vars.PYPI_PUBLISH == 'true')
+  contents: read
+
+concurrency:
+  # One release at a time, and never cancelled half-way.
+  group: release
+  cancel-in-progress: false
 
 jobs:
   release:
-    name: Build & publish ${{ inputs.tag || github.ref_name }}
+    name: Release the version on main
     runs-on: ubuntu-latest
-    env:
-      TAG: ${{ inputs.tag || github.ref_name }}
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write # PyPI trusted publishing (only used when vars.PYPI_PUBLISH == 'true')
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.tag || github.ref_name }}
+          # The tags: whether this version is tagged already, and where.
           fetch-depth: 0
-      - uses: astral-sh/setup-uv@v5
-      - name: Verify tag format
-        run: |
-          echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "tag '$TAG' is not vX.Y.Z"; exit 1; }
-      - name: Build
-        run: uv build
-      - name: Verify the built version matches the tag
-        run: |
-          uv venv /tmp/verify
-          uv pip install --python /tmp/verify/bin/python dist/*.whl
-          BUILT="$(/tmp/verify/bin/dismal version --short)"
-          echo "built=$BUILT tag=$TAG"
-          test "v$BUILT" = "$TAG"
-      - name: Run the test suite against the built wheel
-        run: |
-          uv pip install --python /tmp/verify/bin/python pytest
-          /tmp/verify/bin/python -m pytest -q tests
-      - name: Extract release notes from CHANGELOG.md
-        run: |
-          python3 scripts/changelog_section.py "${TAG#v}" > /tmp/notes.md || echo "See CHANGELOG.md." > /tmp/notes.md
-          cat /tmp/notes.md
-      - name: Create GitHub release
+
+      - name: Find the release that is due
+        id: plan
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$TAG" dist/* \
-            --title "$TAG" \
-            --notes-file /tmp/notes.md \
-            --verify-tag
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" != "refs/heads/main" ]]; then
+            echo "::error::A release publishes from main only; this run is on ${GITHUB_REF}." >&2
+            exit 1
+          fi
+          version="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' src/dismal/__init__.py)"
+          if [[ ! "${version}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::__version__ '${version}' in src/dismal/__init__.py is not X.Y.Z." >&2
+            exit 1
+          fi
+          if out="$(gh release view "v${version}" --repo "${GITHUB_REPOSITORY}" --json tagName 2>&1)"; then
+            echo "v${version} is published; nothing to release." | tee -a "${GITHUB_STEP_SUMMARY}"
+            echo "due=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          elif ! grep -qi 'release not found' <<< "${out}"; then
+            echo "::error::Could not ask GitHub whether v${version} is published: ${out}" >&2
+            exit 1
+          fi
+          # A tag already present must name this commit: the checks below run on
+          # this commit, not on another.
+          tagged=false
+          if at="$(git rev-parse -q --verify "refs/tags/v${version}^{commit}")"; then
+            if [[ "${at}" != "${GITHUB_SHA}" ]]; then
+              echo "::error::v${version} is tagged at ${at}, not at ${GITHUB_SHA}; raise the version." >&2
+              exit 1
+            fi
+            tagged=true
+          fi
+          echo "Releasing v${version} from $(git log -1 --format='%h (%s)' HEAD)." |
+            tee -a "${GITHUB_STEP_SUMMARY}"
+          { echo "due=true"; echo "version=${version}"; echo "tagged=${tagged}"; } >> "${GITHUB_OUTPUT}"
+
+      - uses: astral-sh/setup-uv@v5
+        if: steps.plan.outputs.due == 'true'
+
+      - name: Write the release notes from CHANGELOG.md
+        if: steps.plan.outputs.due == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          # No section, no release: the pull request's `make bump` writes it.
+          python3 scripts/changelog_section.py "${VERSION}" > notes.md
+          cat notes.md
+
+      - name: Build the sdist and wheel
+        if: steps.plan.outputs.due == 'true'
+        run: uv build
+
+      - name: Install the wheel in a clean environment
+        if: steps.plan.outputs.due == 'true'
+        run: |
+          set -euo pipefail
+          uv venv /tmp/verify --python 3.12
+          wheel="$(ls dist/*.whl)"
+          uv pip install --python /tmp/verify/bin/python "${wheel}[dev]"
+
+      - name: The CLI and the distribution metadata say the version
+        if: steps.plan.outputs.due == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          set -euo pipefail
+          cli="$(/tmp/verify/bin/dismal version --short)"
+          dist="$(/tmp/verify/bin/python -c 'import importlib.metadata as m; print(m.version("dismal"))')"
+          echo "release ${VERSION}; cli ${cli}; metadata ${dist}"
+          if [[ "${cli}" != "${VERSION}" || "${dist}" != "${VERSION}" ]]; then
+            echo "::error::dismal version --short and the metadata must both say ${VERSION}." >&2
+            exit 1
+          fi
+
+      - name: Run the test suite against the installed wheel
+        if: steps.plan.outputs.due == 'true'
+        run: |
+          set -euo pipefail
+          # From the checkout's root, src/ is not on the path: `dismal` is the wheel.
+          /tmp/verify/bin/python -m pytest -q -p no:cacheprovider tests
+          /tmp/verify/bin/python -c 'import dismal, sys; sys.exit("/site-packages/" not in dismal.__file__)'
+
+      - name: Create the tag and the GitHub release
+        if: steps.plan.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.plan.outputs.version }}
+          TAGGED: ${{ steps.plan.outputs.tagged }}
+        run: |
+          set -euo pipefail
+          where=(--target "${GITHUB_SHA}")
+          [[ "${TAGGED}" == "true" ]] && where=(--verify-tag)
+          gh release create "v${VERSION}" dist/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "v${VERSION}" \
+            "${where[@]}" \
+            --notes-file notes.md
+
       - name: Publish to PyPI (trusted publishing)
-        if: vars.PYPI_PUBLISH == 'true'
+        if: steps.plan.outputs.due == 'true' && vars.PYPI_PUBLISH == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1

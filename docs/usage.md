@@ -90,7 +90,8 @@ The top-level commands run the per-source command for `bls`, `bea` and
 | `dismal version [--short]` | `dismal X.Y.Z (python 3.x.y)`, or only `X.Y.Z` with `--short`. `dismal <source> version` prints the same. |
 
 `dismal --version` (or `-V`) prints `dismal X.Y.Z`. There is one version for
-the whole package, from the `vX.Y.Z` git tags of the repository.
+the whole package, written once in `src/dismal/__init__.py`; every version on
+`main` is a release tagged `vX.Y.Z` ([releasing.md](releasing.md)).
 
 ## Global options
 

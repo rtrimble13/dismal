@@ -1,0 +1,33 @@
+# The version gate (ADR 0021 §4). Every version that reaches main is a release,
+# so a pull request that changes what ships (src/ or pyproject.toml) must raise
+# __version__ in src/dismal/__init__.py, never lower it, and raise the major
+# version when it changes a shipped contract's contract_version. A docs-only
+# pull request passes with the version unchanged, and its merge releases nothing.
+name: Version
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: version-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  version:
+    name: Version gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The base commit and the merge base, to compare against.
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: A change to what ships raises the version
+        # Standard library only: nothing to install first.
+        run: python3 scripts/check_version.py --base "${{ github.event.pull_request.base.sha }}"

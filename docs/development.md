@@ -15,21 +15,22 @@ Without `make`: `uv venv && uv pip install -e ".[dev]"`.
 
 | Command | What it does |
 | --- | --- |
-| `make check` | `make lint`, `make typecheck` and `make test`. Same as CI. |
-| `make lint` | ruff lint + format check |
+| `make check` | `make lint`, `make typecheck`, `make test` and `make version-check`. Same as CI. |
+| `make lint` | ruff lint + format check (`src`, `tests`, `scripts`) |
 | `make format` | ruff format + autofix |
 | `make typecheck` | mypy (strict) |
 | `make test` | pytest with coverage (every source plus the root CLI) |
 | `make build` | sdist and wheel into `dist/` |
-| `make release-dry` | Show the next patch/minor/major tags without changing anything |
-| `make release BUMP=minor` | Update the changelog, commit and tag locally (see [releasing.md](releasing.md)) |
+| `make version` | This branch's version and `main`'s |
+| `make version-check` | The version gate CI runs on a pull request (`BASE=origin/main`) |
+| `make bump BUMP=minor` | Raise the version from `main`'s and date `CHANGELOG.md`'s *Unreleased* (see [releasing.md](releasing.md)) |
 | `pre-commit install` | optional git hooks (ruff, whitespace, yaml/json checks) |
 
 ## Layout
 
 ```
 src/dismal/
-  __init__.py       __version__ and SOURCES = ("bls", "bea", "fred")
+  __init__.py       __version__ (the only place it is written) and SOURCES
   cli/__init__.py   Root Typer app: mounts the three sources, adds the aggregated
                     config / doctor / cache / version commands
   core/             Code shared by every source
@@ -63,8 +64,9 @@ tests/
   test_root_cli.py  The root command: flag placement, aggregated maintenance commands
 docs/               Umbrella pages, docs/<source>/ pages and docs/adr/
 examples/           Per-source scripts and workflows, one merged agent skill
-scripts/            Release helpers (next_version, changelog_release, changelog_section)
-.github/workflows/  ci.yml, release.yml, bump-version.yml
+scripts/            Release helpers: check_version (the gate), bump_version (make bump),
+                    changelog_release, changelog_section (the release notes)
+.github/workflows/  ci.yml, version.yml (the version gate), release.yml (release on merge)
 ```
 
 ## How the sources share `dismal.core`
@@ -139,6 +141,10 @@ Typer context object (`runner.invoke(app, args, obj=state)`); client tests
 pass it to `BLSClient(transport=...)` and friends. Each suite also has a
 `cache_dir` fixture pointing `<SOURCE>_CACHE_DIR` at a temporary directory
 and an autouse fixture that clears the `<SOURCE>_*` environment.
+
+`tests/test_version.py` holds the version to one literal that every `version`
+command and the metadata report; `tests/test_check_version.py` covers each rule
+of the version gate and of `make bump`.
 
 `tests/test_root_cli.py` covers the root command: `--version`, flag placement
 before and after the source, and the aggregated `config`, `doctor`, `cache
@@ -269,5 +275,10 @@ parameters, `series_key`, `title_columns`) and a fake table in
 
 ## Releasing
 
-One version covers the whole package and is derived from `vX.Y.Z` git tags;
-see [releasing.md](releasing.md).
+Every version that reaches `main` is a release
+([ADR 0021](adr/0021-every-version-on-main-is-a-release.md)). A pull request
+that changes `src/` or `pyproject.toml` writes its changes under
+`CHANGELOG.md`'s *Unreleased*, runs `make bump BUMP=patch|minor|major` and
+commits the result; merging it publishes the release. After a bump, run
+`make install` again so the installed metadata matches the source. See
+[releasing.md](releasing.md).

@@ -1,0 +1,2 @@
+series_id,id,name,press_release,link,realtime_start,realtime_end
+TESTM1,9001,Test Release One,true,https://example.invalid/test-release-one,1776-07-04,9999-12-31

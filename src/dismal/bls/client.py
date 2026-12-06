@@ -29,8 +29,14 @@ from typing import Any
 import httpx
 
 from dismal.bls.config import DEFAULT_BASE_URL, DEFAULT_MAX_RETRIES, DEFAULT_TIMEOUT, Settings
-from dismal.bls.errors import BLSAPIError, BLSHTTPError, BLSNetworkError, BLSQuotaError
-from dismal.bls.models import DataResponse, Series, Survey
+from dismal.bls.errors import (
+    BLSAPIError,
+    BLSHTTPError,
+    BLSMalformedResponseError,
+    BLSNetworkError,
+    BLSQuotaError,
+)
+from dismal.bls.models import DataResponse, MalformedRowError, Series, Survey
 from dismal.bls.periods import sort_key
 
 log = logging.getLogger("dismal.bls.client")
@@ -294,7 +300,10 @@ class BLSClient:
                 if isinstance(rt, int):
                     result.response_time_ms += rt
                 for raw in (body.get("Results") or {}).get("series") or []:
-                    series = Series.from_api(raw)
+                    try:
+                        series = Series.from_api(raw)
+                    except MalformedRowError as exc:
+                        raise BLSMalformedResponseError(str(exc)) from exc
                     if series.series_id in by_id:
                         by_id[series.series_id].merge(series)
                     else:

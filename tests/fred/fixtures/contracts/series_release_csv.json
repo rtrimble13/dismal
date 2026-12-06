@@ -1,0 +1,36 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. The same response, emitted for people as CSV.",
+  "args": [
+    "series",
+    "release",
+    "TESTM1",
+    "--format",
+    "csv"
+  ],
+  "exit_code": 0,
+  "exchanges": [
+    {
+      "path": "series/release",
+      "params": {
+        "series_id": "TESTM1",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "releases": [
+          {
+            "id": 9001,
+            "realtime_start": "1776-07-04",
+            "realtime_end": "9999-12-31",
+            "name": "Test Release One",
+            "press_release": true,
+            "link": "https://example.invalid/test-release-one"
+          }
+        ]
+      }
+    }
+  ]
+}

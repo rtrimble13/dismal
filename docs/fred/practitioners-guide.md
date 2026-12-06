@@ -125,7 +125,7 @@ step down costs a request.
 
 | Step | Command | Cost | Covers |
 | --- | --- | --- | --- |
-| 1 | `dismal fred search "words"` | free, offline | ~150 curated headline series, with everyday-phrase aliases |
+| 1 | `dismal fred search "words"` | free, offline | ~170 curated headline series, with everyday-phrase aliases |
 | 2 | `dismal fred series search "words" [--order-by popularity] [filters]` | 1 request | every series in FRED |
 | 3 | `dismal fred releases -q "words"`, `dismal fred releases series ID`, `dismal fred categories ...` | cached / 1 request | browse by publication or by topic |
 | 4 | `dismal fred series info ID...` | 1 request per id | verify title, units, frequency, adjustment, coverage, last update |
@@ -295,6 +295,23 @@ dismal fred data PAYEMS --as-of 2024-02-02 --start 2023-10 --format csv  # the J
 Use vintages to reproduce what a decision-maker knew, to measure revisions,
 or to avoid look-ahead bias in backtests. Everything without `--as-of` is the
 current vintage.
+
+To measure revisions you need every vintage at once, not one date at a time.
+`--vintages all` returns each value FRED ever published for each observation
+date, with the real-time period during which it stood; `--realtime-start D`
+narrows that to the vintages from `D` on. Values stay as FRED's text (`"."` is
+missing), one series per call:
+
+```bash
+dismal fred data GDPC1 --vintages all --start 2023 --format csv       # every estimate of 2023-2024 GDP
+dismal fred series release GDPC1 --format json                        # which release publishes it
+dismal fred releases calendar 53 --start 2026-01-01 --end 2026-12-31 --format csv   # when it comes out
+```
+
+The first estimate of an observation is the row with the earliest
+`realtime_start` for its date; the latest is the one whose `realtime_end` is
+`9999-12-31`. These commands emit versioned documents in JSON, meant for
+programs that land them ([output-formats.md](output-formats.md#contract-documents-adr-0022)).
 
 ### 4.5 Shape and format
 

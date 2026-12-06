@@ -15,6 +15,12 @@ is intentionally terse; link to it from your skill instead of copying it.
 - **Every dataset yields the same core columns**; dataset-specific dimensions
   follow them.
 - **Rows are chronological** per series unless `--descending`.
+- **For a program that lands values, use `--document`**: the versioned
+  `dismal.bea.values` v1 document keeps BEA's text values, each row as BEA sent
+  it, the notes and the request, validates against the schema the package
+  ships, and never counts years from today's date (`--start` and `--end`, or
+  `Year=`, are required). Check `contract` and `contract_version` before reading
+  ([output-formats.md](output-formats.md#the-values-document-dismalbeavalues-v1)).
 - **Nothing is cached except metadata** (datasets, parameters, parameter
   values). Every `dismal bea data` call hits the API.
 

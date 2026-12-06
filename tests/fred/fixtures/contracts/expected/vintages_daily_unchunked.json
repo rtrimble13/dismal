@@ -1,0 +1,85 @@
+{
+  "contract": "dismal.fred.vintages",
+  "contract_version": 1,
+  "dismal_version": "@DISMAL_VERSION@",
+  "series_id": "TESTD1",
+  "request": {
+    "endpoint": "series/observations",
+    "output_type": 1,
+    "realtime_start": "1776-07-04",
+    "realtime_end": "9999-12-31",
+    "observation_start": null,
+    "observation_end": null,
+    "units": "lin"
+  },
+  "vintage_dates": [
+    "2021-01-05",
+    "2021-01-06",
+    "2021-01-07",
+    "2021-01-08",
+    "2021-01-11"
+  ],
+  "chunks": [
+    {
+      "realtime_start": "1776-07-04",
+      "realtime_end": "9999-12-31",
+      "vintage_dates": 5,
+      "requests": 1,
+      "rows": 6,
+      "joined_rows": 0,
+      "response": {
+        "count": 6,
+        "file_type": "json",
+        "limit": 100000,
+        "observation_end": "9999-12-31",
+        "observation_start": "1600-01-01",
+        "offset": 0,
+        "order_by": "observation_date",
+        "output_type": 1,
+        "realtime_end": "9999-12-31",
+        "realtime_start": "1776-07-04",
+        "sort_order": "asc",
+        "units": "lin"
+      }
+    }
+  ],
+  "messages": [],
+  "observations": [
+    {
+      "date": "2021-01-04",
+      "realtime_start": "2021-01-05",
+      "realtime_end": "9999-12-31",
+      "value": "1.10"
+    },
+    {
+      "date": "2021-01-05",
+      "realtime_start": "2021-01-06",
+      "realtime_end": "2021-01-06",
+      "value": "1.15"
+    },
+    {
+      "date": "2021-01-05",
+      "realtime_start": "2021-01-07",
+      "realtime_end": "9999-12-31",
+      "value": "1.16"
+    },
+    {
+      "date": "2021-01-06",
+      "realtime_start": "2021-01-07",
+      "realtime_end": "9999-12-31",
+      "value": "."
+    },
+    {
+      "date": "2021-01-07",
+      "realtime_start": "2021-01-08",
+      "realtime_end": "9999-12-31",
+      "value": "1.20"
+    },
+    {
+      "date": "2021-01-08",
+      "realtime_start": "2021-01-11",
+      "realtime_end": "9999-12-31",
+      "value": "1.25"
+    }
+  ]
+}

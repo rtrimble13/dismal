@@ -7,12 +7,14 @@ from typing import Annotated, Any, Optional
 
 import typer
 
+from dismal.fred import contracts
 from dismal.fred.cache import FileCache
 from dismal.fred.catalog import series_catalog
 from dismal.fred.cli._common import (
     State,
     build_client,
     collect_series_ids,
+    emit_document,
     emit_json,
     emit_records,
     get_state,
@@ -27,7 +29,8 @@ from dismal.fred.cli.data import COLUMNS_OPT, FORMAT_OPT, OUTPUT_OPT, SERIES_ARG
 from dismal.fred.client import today
 from dismal.fred.errors import FREDNotFoundError
 from dismal.fred.models import Category, Release
-from dismal.fred.periods import Frequency, normalise_frequency
+from dismal.fred.output import OutputFormat
+from dismal.fred.periods import Frequency, normalise_frequency, parse_date_spec, parse_iso_date
 from dismal.fred.search import search_rows, search_series
 
 LIMIT_OPT = Annotated[
@@ -343,6 +346,71 @@ def register(app: typer.Typer) -> None:
             title=f"{series_id.upper()} vintages",
         )
 
+    @series_app.command("release")
+    @handle_errors
+    def series_release(
+        ctx: typer.Context,
+        series_id: Annotated[
+            str, typer.Argument(help="Series id, e.g. PAYEMS.", metavar="SERIES_ID")
+        ],
+        realtime_start: Annotated[
+            Optional[str],  # noqa: UP045
+            typer.Option(
+                "--realtime-start",
+                help="Start of the real-time window (YYYY-MM-DD; default 1776-07-04).",
+                show_default=False,
+            ),
+        ] = None,
+        realtime_end: Annotated[
+            Optional[str],  # noqa: UP045
+            typer.Option(
+                "--realtime-end",
+                help="End of the real-time window (YYYY-MM-DD; default 9999-12-31).",
+                show_default=False,
+            ),
+        ] = None,
+        fmt: FORMAT_OPT = None,
+        output: OUTPUT_OPT = None,
+        columns: COLUMNS_OPT = None,
+    ) -> None:
+        """Which release publishes a series, over a real-time window (live).
+
+        With --format json the output is the dismal.fred.series_release v1
+        document (ADR 0022). The window defaults to FRED's whole real-time
+        range, never to today's date; every release row FRED returns is kept.
+
+        Examples:
+
+          dismal fred series release PAYEMS --format json
+
+          dismal fred series release GDPC1 --realtime-start 2020-01-01 --realtime-end 2020-12-31
+        """
+        state = get_state(ctx)
+        lo = parse_iso_date(realtime_start) if realtime_start else contracts.REALTIME_MIN
+        hi = parse_iso_date(realtime_end) if realtime_end else contracts.REALTIME_MAX
+        if hi < lo:
+            raise typer.BadParameter(f"--realtime-end {hi} precedes --realtime-start {lo}")
+        out_fmt = resolve_format(state, fmt)
+        if out_fmt is OutputFormat.JSON and columns:
+            raise typer.BadParameter(
+                "--format json emits the dismal.fred.series_release document; "
+                "--columns applies to the other formats"
+            )
+        with build_client(state) as client:
+            document = contracts.series_release_document(
+                client, series_id, realtime_start=lo, realtime_end=hi
+            )
+        if out_fmt is OutputFormat.JSON:
+            emit_document(state, document, output)
+            return
+        records: list[dict[str, Any]] = [
+            {"series_id": document["series_id"], **row} for row in document["releases"]
+        ]
+        cols = select_columns(records, parse_columns(columns))
+        emit_records(
+            state, records, out_fmt, output, columns=cols, title=f"{document['series_id']} release"
+        )
+
     @series_app.command("updates")
     @handle_errors
     def series_updates(
@@ -468,6 +536,84 @@ def register(app: typer.Typer) -> None:
             output,
             columns=cols,
             title=f"release dates {start} to {end}",
+        )
+
+    @releases_app.command("calendar")
+    @handle_errors
+    def releases_calendar(
+        ctx: typer.Context,
+        release_id: Annotated[
+            int, typer.Argument(help="Release id, e.g. 50.", metavar="RELEASE_ID")
+        ],
+        start: Annotated[
+            Optional[str],  # noqa: UP045
+            typer.Option(
+                "--start",
+                "-s",
+                help="Required. First date of the window: YYYY, YYYY-MM, YYYY-MM-DD, YYYY-Qn.",
+                show_default=False,
+            ),
+        ] = None,
+        end: Annotated[
+            Optional[str],  # noqa: UP045
+            typer.Option(
+                "--end",
+                "-e",
+                help="Required. Last date of the window: YYYY, YYYY-MM, YYYY-MM-DD, YYYY-Qn.",
+                show_default=False,
+            ),
+        ] = None,
+        fmt: FORMAT_OPT = None,
+        output: OUTPUT_OPT = None,
+        columns: COLUMNS_OPT = None,
+    ) -> None:
+        """One release's dates between two given dates, scheduled future dates included (live).
+
+        Both --start and --end are required: nothing is counted from today's
+        date, so the same request gives the same answer. With --format json the
+        output is the dismal.fred.release_calendar v1 document (ADR 0022). FRED's
+        dates carry no time of day and are a schedule, not a guarantee of when
+        the data appear. For a quick look at every release, use `releases dates`.
+
+        Examples:
+
+          dismal fred releases calendar 50 --start 2026-01-01 --end 2026-12-31 --format json
+        """
+        state = get_state(ctx)
+        missing = [flag for flag, value in (("--start", start), ("--end", end)) if not value]
+        if missing:
+            raise typer.BadParameter(
+                f"releases calendar needs {' and '.join(missing)}: the window is never "
+                "counted from today's date"
+            )
+        if release_id < 1:
+            raise typer.BadParameter(f"RELEASE_ID must be a positive integer, not {release_id}")
+        lo = parse_date_spec(str(start)).start
+        hi = parse_date_spec(str(end)).end
+        if hi < lo:
+            raise typer.BadParameter(f"--end {hi} precedes --start {lo}")
+        out_fmt = resolve_format(state, fmt)
+        if out_fmt is OutputFormat.JSON and columns:
+            raise typer.BadParameter(
+                "--format json emits the dismal.fred.release_calendar document; "
+                "--columns applies to the other formats"
+            )
+        with build_client(state) as client:
+            document = contracts.release_calendar_document(client, release_id, start=lo, end=hi)
+        for message in document["messages"]:
+            info(state, message)
+        if out_fmt is OutputFormat.JSON:
+            emit_document(state, document, output)
+            return
+        records: list[dict[str, Any]] = list(document["release_dates"])
+        cols = select_columns(records, parse_columns(columns))
+        emit_records(
+            state,
+            records,
+            out_fmt,
+            output,
+            columns=cols,
+            title=f"release {release_id} dates {lo} to {hi}",
         )
 
     # -- categories -------------------------------------------------------------

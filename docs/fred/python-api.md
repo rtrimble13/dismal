@@ -34,10 +34,13 @@ FREDClient.from_settings(settings, *, transport=None, on_message=None)
 | Method | Returns | Notes |
 | --- | --- | --- |
 | `fetch(series_ids, *, start=None, end=None, units=None, frequency=None, aggregation=None, as_of=None, latest=False, meta=False)` | `DataResponse` | One request per series; unknown ids become messages. |
-| `observations(series_id, *, start, end, units, frequency, aggregation, realtime_start, realtime_end, sort_order, limit, output_type)` | `(list[Observation], dict)` | One series, paginated; the dict is the response's own metadata (`count`, `units`, ...). |
+| `observations(series_id, *, start, end, units, frequency, aggregation, realtime_start, realtime_end, sort_order, limit, output_type)` | `(list[Observation], dict)` | One series, paginated; the dict is the response's own metadata (`count`, `units`, ...). `output_type` other than 1 raises `ValueError` (ADR 0022 §3). |
+| `observation_periods(series_id, *, realtime_start, realtime_end, start=None, end=None)` | `ObservationPeriods` | Every real-time period in the window (`output_type=1`, `units=lin`), values as text; checks the count, truncation and the echoed `output_type`. `.rows`, `.response`, `.requests`. |
 | `series_info(series_id)` | `SeriesInfo` | Raises `FREDNotFoundError` for unknown ids. |
 | `search(text, *, search_type, limit, offset, order_by, sort_order, filter_variable, filter_value, tag_names, exclude_tag_names)` | `(list[SeriesInfo], int)` | Hits and the total count. |
-| `vintage_dates(series_id)` | `list[date]` | |
+| `vintage_dates(series_id, *, realtime_start=None, realtime_end=None)` | `list[date]` | A malformed date raises `FREDMalformedResponseError`. |
+| `series_release(series_id, *, realtime_start, realtime_end)` | `(list[SeriesRelease], dict)` | The window is always sent; no release row is an error. |
+| `release_calendar(release_id, *, realtime_start, realtime_end, include_no_data=True)` | `list[ReleaseDate]` | One release's dates; a row for another release, or a truncated list, is an error. |
 | `updates(limit, offset)` | `list[SeriesInfo]` | |
 | `releases()`, `release(id)`, `release_series(id, limit, offset)`, `release_dates(start, end)` | | |
 | `category(id)`, `category_children(id)`, `category_series(id, limit, offset)`, `sources()` | | |
@@ -56,7 +59,10 @@ echoed back.
   `.get(series_id)` and `.to_api_dict()`.
 - `Series(series_id, data, info)` with `.title`, `.merge()`, `.sort()` and
   `.latest`.
-- `Observation(date, raw_value, value, realtime_start, realtime_end)`.
+- `Observation(date, raw_value, value, realtime_start, realtime_end)`; `from_api` raises
+  `MalformedRowError` for a row without a date, with an unparseable one, or without a value.
+- `VintageRow(date, realtime_start, realtime_end, value)`: one real-time period, the value
+  as FRED's text; `SeriesRelease(id, name, press_release, link, realtime_start, realtime_end)`.
 - `SeriesInfo(id, title, observation_start, observation_end, frequency,
   frequency_short, units, units_short, seasonal_adjustment,
   seasonal_adjustment_short, last_updated, popularity, group_popularity,
@@ -76,6 +82,7 @@ optional `.hint`:
 | `FREDAPIError` | 3 | the API rejected the request (HTTP 400 with `error_message`) |
 | `FREDNotFoundError` | 3 | a series, release or category does not exist (subclass of `FREDAPIError`) |
 | `FREDQuotaError` | 4 | HTTP 429, after retries |
+| `FREDMalformedResponseError` | 3 | a successful response dismal cannot use as it stands: a malformed row, a count that disagrees with the rows, a truncated list, an `output_type` other than 1 (subclass of `FREDAPIError`) |
 | `FREDNoDataError` | 6 | raised by the CLI in `--strict` mode |
 
 ## Other modules
@@ -88,6 +95,7 @@ optional `.hint`:
 | `dismal.fred.search` | `score_text`, `phrase_key`, `search_series`, `search_rows` |
 | `dismal.fred.catalog` | bundled `series_catalog()`, `catalog_entry()` |
 | `dismal.fred.config` | `Settings` |
+| `dismal.fred.contracts` | the ADR 0022 documents: `vintages_document`, `series_release_document`, `release_calendar_document`, `schema_path`, `load_schema`, `CONTRACT_VERSIONS`, and the chunking (`chunk_windows`, `join_chunks`); `dismal.core.contracts.dumps` gives a document's exact bytes |
 
 The public surface is what `dismal.fred.__all__` exports plus the modules above; other
 names may change between minor versions.

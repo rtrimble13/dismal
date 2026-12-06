@@ -1,0 +1,29 @@
+{
+  "contract": "dismal.fred.series_release",
+  "contract_version": 1,
+  "dismal_version": "@DISMAL_VERSION@",
+  "series_id": "TESTQ1",
+  "request": {
+    "endpoint": "series/release",
+    "realtime_start": "2010-01-01",
+    "realtime_end": "9999-12-31"
+  },
+  "releases": [
+    {
+      "id": 9002,
+      "name": "Test Release Two",
+      "press_release": true,
+      "link": "https://example.invalid/test-release-two",
+      "realtime_start": "2010-01-01",
+      "realtime_end": "2015-06-30"
+    },
+    {
+      "id": 9003,
+      "name": "Test Release Three",
+      "press_release": false,
+      "link": null,
+      "realtime_start": "2015-07-01",
+      "realtime_end": "9999-12-31"
+    }
+  ]
+}

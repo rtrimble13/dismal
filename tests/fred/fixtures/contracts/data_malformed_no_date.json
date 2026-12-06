@@ -1,0 +1,53 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. The existing data path refuses a row without a date too (exit 3), instead of dropping it.",
+  "args": [
+    "data",
+    "TESTM4",
+    "--format",
+    "json"
+  ],
+  "exit_code": 3,
+  "stderr": [
+    "series TESTM4: row 2 of the response",
+    "no 'date' field"
+  ],
+  "exchanges": [
+    {
+      "path": "series/observations",
+      "params": {
+        "series_id": "TESTM4",
+        "sort_order": "asc",
+        "limit": "100000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "2026-12-06",
+        "realtime_end": "2026-12-06",
+        "observation_start": "1600-01-01",
+        "observation_end": "9999-12-31",
+        "units": "lin",
+        "output_type": 1,
+        "file_type": "json",
+        "order_by": "observation_date",
+        "sort_order": "asc",
+        "count": 2,
+        "offset": 0,
+        "limit": 100000,
+        "observations": [
+          {
+            "realtime_start": "2026-12-06",
+            "realtime_end": "2026-12-06",
+            "date": "2020-01-01",
+            "value": "1.0"
+          },
+          {
+            "realtime_start": "2026-12-06",
+            "realtime_end": "2026-12-06",
+            "value": "2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

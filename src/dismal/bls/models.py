@@ -7,6 +7,11 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from dismal.bls.periods import Frequency, PeriodInfo, parse_period
+from dismal.core.errors import PeriodError
+
+
+class MalformedRowError(ValueError):
+    """An API data row lacks a field dismal cannot do without, or carries a bad one."""
 
 
 @dataclass(frozen=True)
@@ -31,6 +36,10 @@ class Observation:
     latest: bool = False
     calculations: dict[str, dict[str, str]] | None = None
     aspects: list[dict[str, Any]] | None = None
+    #: Whether the API sent ``value`` as JSON text. A number would already have
+    #: passed through a float when the response was decoded, so the values
+    #: document (:mod:`dismal.bls.contracts`) refuses a row where this is false.
+    value_is_text: bool = True
 
     @property
     def period_info(self) -> PeriodInfo:
@@ -55,15 +64,26 @@ class Observation:
 
     @classmethod
     def from_api(cls, raw: dict[str, Any]) -> Observation:
+        """Parse one data row; :class:`MalformedRowError` if its year or period is unusable."""
+        year_text = str(raw.get("year", "")).strip()
+        if not (len(year_text) == 4 and year_text.isdigit()):
+            raise MalformedRowError(f"year {raw.get('year')!r} is not a four-digit year")
+        period = str(raw.get("period", "")).strip()
+        try:
+            parse_period(period)
+        except PeriodError as exc:
+            raise MalformedRowError(str(exc)) from exc
+        if "value" not in raw:
+            raise MalformedRowError(f"{year_text} {period} has no value")
         footnotes = [
             Footnote(code=str(fn.get("code", "") or ""), text=str(fn.get("text", "") or ""))
             for fn in raw.get("footnotes") or []
             if isinstance(fn, dict) and (fn.get("code") or fn.get("text"))
         ]
-        raw_value = str(raw.get("value", ""))
+        raw_value = str(raw["value"])
         return cls(
-            year=int(raw["year"]),
-            period=str(raw["period"]),
+            year=int(year_text),
+            period=period,
             period_name=str(raw.get("periodName", "")),
             raw_value=raw_value,
             value=parse_value(raw_value),
@@ -71,6 +91,7 @@ class Observation:
             latest=str(raw.get("latest", "")).lower() == "true",
             calculations=raw.get("calculations") or None,
             aspects=raw.get("aspects") or None,
+            value_is_text=isinstance(raw["value"], str),
         )
 
 
@@ -102,9 +123,20 @@ class Series:
 
     @classmethod
     def from_api(cls, raw: dict[str, Any]) -> Series:
+        series_id = str(raw.get("seriesID", "")).strip()
+        if not series_id:
+            raise MalformedRowError("a series in the response has no seriesID")
+        data: list[Observation] = []
+        for index, row in enumerate(raw.get("data") or [], start=1):
+            if not isinstance(row, dict):
+                raise MalformedRowError(f"series {series_id}: row {index} is not an object")
+            try:
+                data.append(Observation.from_api(row))
+            except MalformedRowError as exc:
+                raise MalformedRowError(f"series {series_id}: row {index}: {exc}") from exc
         return cls(
-            series_id=str(raw["seriesID"]),
-            data=[Observation.from_api(d) for d in raw.get("data") or []],
+            series_id=series_id,
+            data=data,
             catalog=raw.get("catalog") or None,
         )
 

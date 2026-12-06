@@ -57,8 +57,10 @@ for Series ... Year: ...").
   `.get(series_id)` and `.to_api_dict()`.
 - `Series(series_id, data, catalog)` with `.title` and `.merge()`.
 - `Observation(year, period, period_name, raw_value, value, footnotes, latest,
-  calculations, aspects)` with `.date`, `.end_date`, `.frequency`,
-  `.annual_average`, `.period_info`.
+  calculations, aspects, value_is_text)` with `.date`, `.end_date`, `.frequency`,
+  `.annual_average`, `.period_info`. `from_api` raises `MalformedRowError` for a
+  row without a four-digit year, a period BLS does not define, or a value; the
+  client turns that into `BLSMalformedResponseError`.
 - `Survey(abbreviation, name)`.
 
 ## Errors (`dismal.bls.errors`)
@@ -73,6 +75,7 @@ optional `.hint`:
 | `BLSHTTPError` | 3 | HTTP 4xx/5xx or non-JSON body |
 | `BLSAPIError` | 3 | `status != REQUEST_SUCCEEDED` |
 | `BLSQuotaError` | 4 | daily threshold / HTTP 429 |
+| `BLSMalformedResponseError` | 3 | a successful response dismal cannot use: a malformed data row, or (for the values document) a value sent as a JSON number |
 | `BLSNoDataError` | 6 | raised by the CLI in `--strict` mode |
 
 ## Other modules
@@ -87,6 +90,7 @@ optional `.hint`:
 | `dismal.bls.catalog` | bundled `series_catalog()` and `bundled_surveys()` |
 | `dismal.bls.flatfiles` | `fetch_series_file`, `parse_series_file` |
 | `dismal.bls.config` | `Settings` |
+| `dismal.bls.contracts` | `values_document(client, series_ids, *, start, end, frequencies=None, annual_average=False)`, the `dismal.bls.values` v1 document; `schema_path()`, `load_schema()` ([output-formats.md](output-formats.md#the-values-document-dismalblsvalues-v1)) |
 
 The public surface is what `dismal.bls.__all__` exports plus the modules above; other
 names may change between minor versions.

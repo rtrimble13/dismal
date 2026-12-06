@@ -2,9 +2,12 @@ from __future__ import annotations
 
 from datetime import date
 
+import pytest
+
 from dismal.fred.models import (
     Category,
     DataResponse,
+    MalformedRowError,
     Observation,
     Release,
     ReleaseDate,
@@ -49,7 +52,8 @@ def test_observation_from_api() -> None:
         "date": "2023-12-01",
         "value": ".",
     }
-    assert Observation.from_api({"value": "1"}) is None
+    with pytest.raises(MalformedRowError, match="no 'date' field"):
+        Observation.from_api({"value": "1"})
     bare = Observation.from_api({"date": "2020-01-01", "value": "2.5"})
     assert bare is not None and bare.to_api_dict() == {"date": "2020-01-01", "value": "2.5"}
 
@@ -57,7 +61,7 @@ def test_observation_from_api() -> None:
 def test_series_info() -> None:
     info = SeriesInfo.from_api(
         {
-            "id": "unrate",
+            "id": "testm1",
             "title": "Unemployment Rate",
             "observation_start": "1948-01-01",
             "frequency": "Monthly",
@@ -70,7 +74,7 @@ def test_series_info() -> None:
         }
     )
     assert (
-        info.id == "UNRATE" and info.observation_start == date(1948, 1, 1) and info.popularity == 95
+        info.id == "TESTM1" and info.observation_start == date(1948, 1, 1) and info.popularity == 95
     )
     rec = info.to_record()
     assert rec["seasonal_adjustment"] == "SA" and "notes" not in rec
@@ -110,15 +114,18 @@ def test_data_response_roundtrip() -> None:
 
 def test_other_models() -> None:
     rel = Release.from_api(
-        {"id": "53", "name": "GDP", "press_release": True, "link": "l", "notes": "n"}
+        {"id": "53", "name": "Test release", "press_release": True, "link": "l", "notes": "n"}
     )
     assert (
-        rel.to_record() == {"id": 53, "name": "GDP", "press_release": True, "link": "l"}
+        rel.to_record() == {"id": 53, "name": "Test release", "press_release": True, "link": "l"}
         and rel.notes == "n"
     )
-    rd = ReleaseDate.from_api({"release_id": 53, "release_name": "GDP", "date": "2026-10-30"})
+    rd = ReleaseDate.from_api(
+        {"release_id": 53, "release_name": "Test release", "date": "2026-10-30"}
+    )
     assert rd is not None and rd.to_record()["date"] == date(2026, 10, 30)
-    assert ReleaseDate.from_api({"release_id": 1}) is None
+    with pytest.raises(MalformedRowError, match="no 'date' field"):
+        ReleaseDate.from_api({"release_id": 1})
     cat = Category.from_api({"id": 12, "name": "CPS", "parent_id": 10})
     assert cat.to_record() == {"id": 12, "name": "CPS", "parent_id": 10}
     assert Category.from_api({"id": 0, "name": "root", "parent_id": None}).parent_id is None

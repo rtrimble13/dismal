@@ -1,0 +1,76 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. A response that says it is output_type 2: the command stops (exit 3) rather than read value fields it does not parse.",
+  "args": [
+    "data",
+    "TESTM3",
+    "--vintages",
+    "all",
+    "--format",
+    "json"
+  ],
+  "exit_code": 3,
+  "stderr": [
+    "asked for output_type 1, FRED answered output_type 2"
+  ],
+  "exchanges": [
+    {
+      "path": "series/vintagedates",
+      "params": {
+        "series_id": "TESTM3",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "limit": "10000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "order_by": "vintage_date",
+        "sort_order": "asc",
+        "count": 1,
+        "offset": 0,
+        "limit": 10000,
+        "vintage_dates": [
+          "2020-02-07"
+        ]
+      }
+    },
+    {
+      "path": "series/observations",
+      "params": {
+        "series_id": "TESTM3",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "units": "lin",
+        "output_type": "1",
+        "sort_order": "asc",
+        "limit": "100000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "observation_start": "1600-01-01",
+        "observation_end": "9999-12-31",
+        "units": "lin",
+        "output_type": 2,
+        "file_type": "json",
+        "order_by": "observation_date",
+        "sort_order": "asc",
+        "count": 1,
+        "offset": 0,
+        "limit": 100000,
+        "observations": [
+          {
+            "realtime_start": "2020-02-07",
+            "realtime_end": "9999-12-31",
+            "date": "2020-01-01",
+            "value": "1.0"
+          }
+        ]
+      }
+    }
+  ]
+}

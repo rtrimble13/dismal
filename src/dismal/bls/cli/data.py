@@ -11,6 +11,7 @@ from dismal.bls.cli._common import (
     State,
     build_client,
     collect_series_ids,
+    emit_document,
     emit_json,
     emit_records,
     get_state,
@@ -101,6 +102,61 @@ def _resolve_years(
     return None, None, None, None
 
 
+def _run_document(
+    state: State,
+    ids: list[str],
+    *,
+    start: str | None,
+    end: str | None,
+    frequency: list[Frequency] | None,
+    annual_average: bool,
+    strict: bool,
+    fmt: OutputFormat | None,
+    output: Path | None,
+    refused: dict[str, bool],
+) -> None:
+    """``--document``: the ``dismal.bls.values`` v1 document, as JSON only."""
+    from dismal.bls.contracts import values_document
+
+    given = [flag for flag, on in refused.items() if on]
+    if given:
+        raise typer.BadParameter(
+            f"--document cannot be combined with {', '.join(given)}: the values document "
+            "carries BLS's values and footnotes for an explicit window, oldest first"
+        )
+    if fmt is not None and fmt is not OutputFormat.JSON:
+        raise typer.BadParameter("--document is JSON only; drop --format or use --format json")
+    if not start or not end:
+        raise typer.BadParameter(
+            "--document needs both --start and --end: dismal does not choose a window "
+            "from today's date in a contract command"
+        )
+    lo = parse_date_spec(start)
+    hi = parse_date_spec(end, end=True)
+    if hi < lo:
+        raise typer.BadParameter(f"--end {hi} precedes --start {lo}")
+    with build_client(state) as client:
+        document = values_document(
+            client,
+            ids,
+            start=lo,
+            end=hi,
+            frequencies=frozenset(frequency) if frequency else None,
+            annual_average=annual_average,
+        )
+    for message in document["messages"]:
+        warn(state, message)
+    empty = [s["series_id"] for s in document["series"] if not s["observations"]]
+    for sid in empty:
+        warn(state, f"no observations returned for {sid}")
+    if strict and empty:
+        raise BLSNoDataError(
+            f"{len(empty)} series returned no data: {', '.join(empty)}",
+            hint="check the ids with `dismal bls search` or widen the date range",
+        )
+    emit_document(state, document, output)
+
+
 def _run_data(
     ctx: typer.Context,
     series: list[str] | None,
@@ -122,9 +178,34 @@ def _run_data(
     fmt: OutputFormat | None,
     output: Path | None,
     columns: str | None,
+    document: bool = False,
 ) -> None:
     state: State = get_state(ctx)
     ids = collect_series_ids(series or [], series_file)
+    if document:
+        _run_document(
+            state,
+            ids,
+            start=start,
+            end=end,
+            frequency=frequency,
+            annual_average=annual_average,
+            strict=strict,
+            fmt=fmt,
+            output=output,
+            refused={
+                "--years": years is not None,
+                "--latest": latest,
+                "--catalog": catalog,
+                "--calculations": calculations,
+                "--aspects": aspects,
+                "--layout wide": layout != "long",
+                "--descending": descending,
+                "--raw": raw,
+                "--columns": columns is not None,
+            },
+        )
+        return
     start_year, end_year, lo, hi = _resolve_years(start, end, years, latest)
     if layout not in {"long", "wide"}:
         raise typer.BadParameter("--layout must be 'long' or 'wide'")
@@ -299,6 +380,16 @@ def register(app: typer.Typer) -> None:
                 "--strict", help="Exit with status 6 if any requested series returned no data."
             ),
         ] = False,
+        document: Annotated[
+            bool,
+            typer.Option(
+                "--document",
+                help=(
+                    "Emit the versioned dismal.bls.values document (JSON): BLS's text "
+                    "values and footnotes for --start..--end. See docs/bls/output-formats.md."
+                ),
+            ),
+        ] = False,
         fmt: FORMAT_OPT = None,
         output: OUTPUT_OPT = None,
         columns: COLUMNS_OPT = None,
@@ -312,6 +403,8 @@ def register(app: typer.Typer) -> None:
           dismal bls data CUUR0000SA0 CUSR0000SA0 --years 5 --layout wide -f csv -o cpi.csv
 
           dismal bls data CES0000000001 --calculations --latest
+
+          dismal bls data CES0000000001 --document --start 2020-01 --end 2024-12
         """
         _run_data(
             ctx,
@@ -333,6 +426,7 @@ def register(app: typer.Typer) -> None:
             fmt=fmt,
             output=output,
             columns=columns,
+            document=document,
         )
 
     @app.command("latest", rich_help_panel="Data")

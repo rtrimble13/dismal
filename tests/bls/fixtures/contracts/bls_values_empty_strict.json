@@ -1,0 +1,44 @@
+{
+  "comment": "Synthetic: ids and values are invented, not BLS data. --strict stops with exit 6 when a series has no rows; nothing reaches stdout.",
+  "args": [
+    "data",
+    "TSTX00000001",
+    "--document",
+    "--start",
+    "2023",
+    "--end",
+    "2023",
+    "--strict"
+  ],
+  "exit_code": 6,
+  "stderr": [
+    "1 series returned no data: TSTX00000001"
+  ],
+  "exchanges": [
+    {
+      "payload": {
+        "seriesid": [
+          "TSTX00000001"
+        ],
+        "startyear": "2023",
+        "endyear": "2023"
+      },
+      "status": 200,
+      "body": {
+        "status": "REQUEST_SUCCEEDED",
+        "responseTime": 41,
+        "message": [
+          "No Data Available for Series TSTX00000001 Year: 2023"
+        ],
+        "Results": {
+          "series": [
+            {
+              "seriesID": "TSTX00000001",
+              "data": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

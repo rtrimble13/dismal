@@ -54,6 +54,21 @@ class FREDNotFoundError(FREDAPIError):
     """A series, release or category does not exist."""
 
 
+class FREDMalformedResponseError(FREDAPIError):
+    """FRED answered, but with a row or document dismal does not understand.
+
+    Raised instead of dropping the row or reading it as a null (ADR 0022 §3):
+    a row without a date, with a date that does not parse, without a value, a
+    response that ends before its stated ``count``, or one that is not what was
+    asked for. The message names the series or release and the row's position.
+    """
+
+    def __init__(self, message: str, *, hint: str | None = None) -> None:
+        FREDError.__init__(self, f"malformed FRED response: {message}", hint=hint)
+        self.status_code = 200
+        self.detail = message
+
+
 class FREDQuotaError(FREDError):
     """The per-minute request limit was exceeded (HTTP 429)."""
 
@@ -72,6 +87,7 @@ __all__ = [
     "FREDConfigError",
     "FREDError",
     "FREDHTTPError",
+    "FREDMalformedResponseError",
     "FREDNetworkError",
     "FREDNoDataError",
     "FREDNotFoundError",

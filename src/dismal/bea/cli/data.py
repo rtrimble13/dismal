@@ -11,6 +11,7 @@ import typer
 from dismal.bea.cli._common import (
     State,
     build_client,
+    emit_document,
     emit_json,
     emit_records,
     get_state,
@@ -298,11 +299,29 @@ def _run_data(
     fmt: OutputFormat | None,
     output: Path | None,
     columns: str | None,
+    document: bool = False,
 ) -> None:
     state: State = get_state(ctx)
     name = canonical_name(dataset)
     info = dataset_info(name)
     user_params = parse_params([*(params or []), *(param or [])])
+    if document:
+        _check_document_flags(
+            info,
+            user_params,
+            start=start,
+            end=end,
+            fmt=fmt,
+            refused={
+                "--years": years is not None,
+                "--latest": latest,
+                "--notes": notes,
+                "--layout wide": layout != "long",
+                "--descending": descending,
+                "--raw": raw,
+                "--columns": columns is not None,
+            },
+        )
     year_list, lo, hi = _resolve_years(start, end, years, latest)
     if _find_key(user_params, info.year_param) is not None and (start or end or years):
         raise typer.BadParameter(
@@ -328,6 +347,12 @@ def _run_data(
     )
     if not info.known:
         warn(state, f"unknown dataset {name!r}; parameters are passed through unchanged")
+
+    if document:
+        _emit_document(
+            state, name, request, info, tables, lo, hi, freq_filter, strict=strict, output=output
+        )
+        return
 
     with build_client(state) as client:
         if len(tables) > 1:
@@ -376,6 +401,73 @@ def _run_data(
             records.reverse()
     cols = select_columns(records, parse_columns(columns))
     emit_records(state, records, out_fmt, output, columns=cols, title=f"{name} data")
+
+
+def _check_document_flags(
+    info: DatasetInfo,
+    user_params: Mapping[str, str],
+    *,
+    start: str | None,
+    end: str | None,
+    fmt: OutputFormat | None,
+    refused: Mapping[str, bool],
+) -> None:
+    """``--document`` takes an explicit window and emits JSON only."""
+    given = [flag for flag, on in refused.items() if on]
+    if given:
+        raise typer.BadParameter(
+            f"--document cannot be combined with {', '.join(given)}: the values document "
+            "carries BEA's rows and notes for an explicit window, oldest first"
+        )
+    if fmt is not None and fmt is not OutputFormat.JSON:
+        raise typer.BadParameter("--document is JSON only; drop --format or use --format json")
+    has_year = _find_key(user_params, info.year_param) is not None
+    if not has_year and not (start and end):
+        raise typer.BadParameter(
+            f"--document needs --start and --end, or an explicit {info.year_param}=...: "
+            "dismal does not choose years from today's date in a contract command"
+        )
+
+
+def _emit_document(
+    state: State,
+    name: str,
+    request: Mapping[str, str],
+    info: DatasetInfo,
+    tables: Sequence[str],
+    lo: YearMonth | None,
+    hi: YearMonth | None,
+    freq_filter: frozenset[Frequency] | None,
+    *,
+    strict: bool,
+    output: Path | None,
+) -> None:
+    from dismal.bea.contracts import values_document
+
+    with build_client(state) as client:
+        document = values_document(
+            client,
+            name,
+            request,
+            table_param=info.table_param,
+            tables=tables,
+            start=lo,
+            end=hi,
+            frequencies=freq_filter,
+        )
+    for message in document["messages"]:
+        warn(state, message)
+    if not any(s["rows"] for s in document["series"]):
+        warn(state, f"no observations returned for {name} with {_describe(request)}")
+        if strict:
+            raise BEANoDataError(
+                f"the request returned no data: {name}",
+                hint=(
+                    "check the parameters with `dismal bea tables list` / `dismal bea values` "
+                    "or widen the range"
+                ),
+            )
+    emit_document(state, document, output)
 
 
 def _describe(params: Mapping[str, str]) -> str:
@@ -448,6 +540,17 @@ def register(app: typer.Typer) -> None:
             ),
         ] = False,
         strict: STRICT_OPT = False,
+        document: Annotated[
+            bool,
+            typer.Option(
+                "--document",
+                help=(
+                    "Emit the versioned dismal.bea.values document (JSON): BEA's rows as "
+                    "text, with the request and notes. Needs --start and --end or Year=. "
+                    "See docs/bea/output-formats.md."
+                ),
+            ),
+        ] = False,
         fmt: FORMAT_OPT = None,
         output: OUTPUT_OPT = None,
         columns: COLUMNS_OPT = None,
@@ -466,6 +569,8 @@ def register(app: typer.Typer) -> None:
           dismal bea data GDPbyIndustry -t 1 -F A --industry 11 --industry 21 --latest
 
           dismal bea data ITA Indicator=BalGds AreaOrCountry=AllCountries -F QSA --layout wide
+
+          dismal bea data NIPA -t T10106 -F Q --start 2020 --end 2024 --document
         """
         _run_data(
             ctx,
@@ -489,6 +594,7 @@ def register(app: typer.Typer) -> None:
             fmt=fmt,
             output=output,
             columns=columns,
+            document=document,
         )
 
     @app.command("latest", rich_help_panel="Data")

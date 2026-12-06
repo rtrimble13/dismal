@@ -1,0 +1,45 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. A series that moved between releases inside the window: every row is listed.",
+  "args": [
+    "series",
+    "release",
+    "TESTQ1",
+    "--realtime-start",
+    "2010-01-01",
+    "--format",
+    "json"
+  ],
+  "exit_code": 0,
+  "exchanges": [
+    {
+      "path": "series/release",
+      "params": {
+        "series_id": "TESTQ1",
+        "realtime_start": "2010-01-01",
+        "realtime_end": "9999-12-31"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "2010-01-01",
+        "realtime_end": "9999-12-31",
+        "releases": [
+          {
+            "id": 9003,
+            "realtime_start": "2015-07-01",
+            "realtime_end": "9999-12-31",
+            "name": "Test Release Three",
+            "press_release": false
+          },
+          {
+            "id": 9002,
+            "realtime_start": "2010-01-01",
+            "realtime_end": "2015-06-30",
+            "name": "Test Release Two",
+            "press_release": true,
+            "link": "https://example.invalid/test-release-two"
+          }
+        ]
+      }
+    }
+  ]
+}

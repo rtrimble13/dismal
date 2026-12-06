@@ -1,0 +1,92 @@
+{
+  "comment": "Synthetic: ids and values are invented, not BEA data. A DataValue sent as a JSON number has been through a float: refused, exit 3.",
+  "args": [
+    "data",
+    "NIPA",
+    "-t",
+    "T99901",
+    "-F",
+    "Q",
+    "--start",
+    "2023",
+    "--end",
+    "2023",
+    "--document"
+  ],
+  "exit_code": 3,
+  "stderr": [
+    "malformed BEA response",
+    "not text"
+  ],
+  "exchanges": [
+    {
+      "params": {
+        "method": "GetData",
+        "ResultFormat": "JSON",
+        "datasetname": "NIPA",
+        "Frequency": "Q",
+        "Year": "2023",
+        "TableName": "T99901"
+      },
+      "status": 200,
+      "body": {
+        "BEAAPI": {
+          "Request": {
+            "RequestParam": [
+              {
+                "ParameterName": "METHOD",
+                "ParameterValue": "GetData"
+              },
+              {
+                "ParameterName": "RESULTFORMAT",
+                "ParameterValue": "JSON"
+              },
+              {
+                "ParameterName": "DATASETNAME",
+                "ParameterValue": "NIPA"
+              },
+              {
+                "ParameterName": "FREQUENCY",
+                "ParameterValue": "Q"
+              },
+              {
+                "ParameterName": "YEAR",
+                "ParameterValue": "2023"
+              },
+              {
+                "ParameterName": "TABLENAME",
+                "ParameterValue": "T99901"
+              }
+            ]
+          },
+          "Results": {
+            "Statistic": "NIPA Table",
+            "UTCProductionTime": "2026-11-30T12:00:00.000",
+            "Dimensions": [
+              {
+                "Ordinal": "1",
+                "Name": "TableName",
+                "DataType": "string",
+                "IsValue": "0"
+              }
+            ],
+            "Data": [
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA1",
+                "LineNumber": "1",
+                "LineDescription": "Invented line 1",
+                "TimePeriod": "2023Q1",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": 1234.5
+              }
+            ],
+            "Notes": []
+          }
+        }
+      }
+    }
+  ]
+}

@@ -655,3 +655,52 @@ def _clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "NO_COLOR",
     ):
         monkeypatch.delenv(var, raising=False)
+
+
+# -- recorded responses, replayed (the contract tests; docs/development.md) ----------------
+
+CONTRACT_FIXTURES = Path(__file__).parent / "fixtures" / "contracts"
+#: Query parameters every request carries that a fixture does not list.
+_IMPLIED_PARAMS = ("api_key", "file_type")
+
+
+@dataclass
+class ReplayFRED:
+    """Serves a fixture's recorded exchanges, strictly in order.
+
+    Each incoming request must name the exchange's ``path`` and carry exactly its
+    ``params`` (besides the key and ``file_type=json``); anything else fails the
+    test, so a fixture pins every request dismal sends as well as each answer.
+    """
+
+    exchanges: list[dict[str, Any]]
+    served: int = 0
+    mismatches: list[str] = field(default_factory=list)
+
+    def handler(self, request: httpx.Request) -> httpx.Response:
+        path = request.url.path.removeprefix("/fred").strip("/")
+        params = {k: v for k, v in request.url.params.items() if k not in _IMPLIED_PARAMS}
+        if request.url.params.get("api_key") != VALID_KEY:
+            self.mismatches.append(f"request {self.served + 1}: no valid api_key")
+        if self.served >= len(self.exchanges):
+            self.mismatches.append(f"unexpected request {path} {params}")
+            return httpx.Response(599, text="no recorded exchange left")
+        exchange = self.exchanges[self.served]
+        self.served += 1
+        if path != exchange["path"] or params != exchange["params"]:
+            self.mismatches.append(
+                f"request {self.served}: got {path} {params}, "
+                f"recorded {exchange['path']} {exchange['params']}"
+            )
+            return httpx.Response(599, text="request differs from the recording")
+        return httpx.Response(exchange["status"], json=exchange["body"])
+
+    @property
+    def transport(self) -> httpx.MockTransport:
+        return httpx.MockTransport(self.handler)
+
+    def assert_complete(self) -> None:
+        assert not self.mismatches, self.mismatches
+        assert self.served == len(self.exchanges), (
+            f"{len(self.exchanges) - self.served} recorded exchange(s) never requested"
+        )

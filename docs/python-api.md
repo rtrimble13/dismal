@@ -36,6 +36,7 @@ pages document every method, model and error:
 | `dismal.core.records` | `Record` (a `dict[str, Any]`), `jsonable`, `stringify`, `first_seen_columns`. Every source's `to_records` returns a `list[Record]`. |
 | `dismal.core.config` | `BaseSettings`, `EnvNames`, `settings_kwargs_from_env`, `default_cache_dir(source)`, `default_user_agent()`. Each source's `Settings` extends `BaseSettings`. |
 | `dismal.core.cache` | `FileCache`, the metadata cache every source uses. |
+| `dismal.core.contracts` | What every versioned output contract shares: `head(contract, version)`, `dumps(document)` (the document's exact bytes), `schema_path(package, filename)`, `load_schema(...)`. Each source's `contracts` module builds its documents: `dismal.fred.contracts`, `dismal.bls.contracts.values_document`, `dismal.bea.contracts.values_document` ([output-formats.md](output-formats.md#contract-documents)). |
 | `dismal.core.cli` | The CLI plumbing (`State`, `error_handler`, `emit_records`, ...); not part of the public API. |
 
 Because every error derives from `DismalError`, one handler covers any

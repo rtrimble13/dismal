@@ -44,6 +44,7 @@ from dismal.fred.errors import (
     FREDAPIError,
     FREDConfigError,
     FREDHTTPError,
+    FREDMalformedResponseError,
     FREDNetworkError,
     FREDNotFoundError,
     FREDQuotaError,
@@ -51,18 +52,33 @@ from dismal.fred.errors import (
 from dismal.fred.models import (
     Category,
     DataResponse,
+    MalformedRowError,
     Observation,
     Release,
     ReleaseDate,
     Series,
     SeriesInfo,
+    SeriesRelease,
     Source,
+    VintageRow,
+    strict_date,
 )
 
 log = logging.getLogger("dismal.fred.client")
 
 _RETRY_STATUSES = {429, 500, 502, 503, 504}
 _NOT_FOUND_NEEDLES = ("does not exist", "not found", "no such")
+
+
+@dataclass
+class ObservationPeriods:
+    """The ``output_type=1`` rows of one real-time window, with how they were fetched."""
+
+    rows: list[VintageRow]
+    #: The metadata of the first page as FRED sent it, without ``observations``.
+    response: dict[str, Any]
+    #: Pages requested.
+    requests: int
 
 
 @dataclass(frozen=True)
@@ -72,6 +88,14 @@ class Limits:
     requests_per_minute: int = 120
     observations_per_request: int = 100_000
     search_results_per_request: int = 1_000
+    release_dates_per_request: int = 10_000
+
+
+#: The only ``output_type`` dismal parses (ADR 0022 §3): observations by real-time
+#: period. Types 2 and 3 name their value fields after the series and vintage, and
+#: 4 is the first release only; until one is parsed and fixture-tested, asking for
+#: it is refused rather than answered with nulls.
+SUPPORTED_OUTPUT_TYPES = (1,)
 
 
 LIMITS = Limits()
@@ -268,8 +292,12 @@ class FREDClient:
 
         Returns the observations and the response's own metadata (``count``,
         ``units``, ``realtime_start``, ...). ``limit`` caps the total; ``None``
-        fetches everything in pages of 100,000.
+        fetches everything in pages of 100,000. ``output_type`` may be ``None``
+        or ``1``; any other value raises :class:`ValueError` (ADR 0022 §3). A row
+        without a date, with a date that does not parse, or without a value
+        raises :class:`~dismal.fred.errors.FREDMalformedResponseError`.
         """
+        check_output_type(output_type)
         page_size = LIMITS.observations_per_request
         if limit is not None:
             page_size = min(page_size, max(1, limit))
@@ -294,10 +322,11 @@ class FREDClient:
             if not meta:
                 meta = {k: v for k, v in body.items() if k != "observations"}
             page = body.get("observations") or []
-            for raw in page:
-                obs = Observation.from_api(raw)
-                if obs is not None:
-                    rows.append(obs)
+            for i, raw in enumerate(page):
+                try:
+                    rows.append(Observation.from_api(raw))
+                except MalformedRowError as exc:
+                    raise _malformed_row(f"series {params['series_id']}", offset + i, exc) from exc
             count = int(body.get("count") or 0)
             offset += len(page)
             if not page or offset >= count or (limit is not None and len(rows) >= limit):
@@ -305,6 +334,84 @@ class FREDClient:
         if limit is not None:
             rows = rows[:limit]
         return rows, meta
+
+    def observation_periods(
+        self,
+        series_id: str,
+        *,
+        realtime_start: _dt.date,
+        realtime_end: _dt.date,
+        start: _dt.date | None = None,
+        end: _dt.date | None = None,
+    ) -> ObservationPeriods:
+        """Every real-time period of one series in one window, as FRED's text.
+
+        One ``output_type=1`` request (paged at 100,000 rows) over
+        ``[realtime_start, realtime_end]``, in levels (``units=lin``). Each row is
+        parsed strictly (:class:`~dismal.fred.models.VintageRow`); a malformed row,
+        a page that ends before the response's ``count``, or a response that says
+        it is another ``output_type`` raises
+        :class:`~dismal.fred.errors.FREDMalformedResponseError`. Nothing is
+        dropped, and no float is computed. Chunking a long window is the caller's
+        (:mod:`dismal.fred.contracts`).
+        """
+        sid = series_id.strip().upper()
+        params: dict[str, Any] = {
+            "series_id": sid,
+            "observation_start": _iso(start),
+            "observation_end": _iso(end),
+            "realtime_start": _iso(realtime_start),
+            "realtime_end": _iso(realtime_end),
+            "units": "lin",
+            "output_type": 1,
+            "sort_order": "asc",
+            "limit": LIMITS.observations_per_request,
+        }
+        where = f"series {sid}, real-time window {realtime_start} to {realtime_end}"
+        rows: list[VintageRow] = []
+        response: dict[str, Any] = {}
+        requests = 0
+        offset = 0
+        count: int | None = None
+        while True:
+            body = self._request("series/observations", {**params, "offset": offset})
+            requests += 1
+            page = body.get("observations")
+            if not isinstance(page, list):
+                raise FREDMalformedResponseError(f"{where}: no 'observations' list")
+            page_count = body.get("count")
+            if not isinstance(page_count, int) or isinstance(page_count, bool) or page_count < 0:
+                raise FREDMalformedResponseError(f"{where}: 'count' is {page_count!r}")
+            if count is None:
+                count = page_count
+                response = {k: v for k, v in body.items() if k != "observations"}
+                said = response.get("output_type")
+                if said is not None and str(said) != "1":
+                    raise FREDMalformedResponseError(
+                        f"{where}: asked for output_type 1, FRED answered output_type {said!r}"
+                    )
+            elif page_count != count:
+                raise FREDMalformedResponseError(
+                    f"{where}: 'count' changed between pages, {count} then {page_count}"
+                )
+            for i, raw in enumerate(page):
+                try:
+                    rows.append(VintageRow.from_api(raw))
+                except MalformedRowError as exc:
+                    raise _malformed_row(f"series {sid}", offset + i, exc) from exc
+            offset += len(page)
+            if offset >= count:
+                break
+            if not page:
+                raise FREDMalformedResponseError(
+                    f"{where}: FRED reported {count} rows and returned {offset}",
+                    hint="the response was cut short; retry, and report it if it persists",
+                )
+        if offset > count:
+            raise FREDMalformedResponseError(
+                f"{where}: FRED reported {count} rows and returned {offset}"
+            )
+        return ObservationPeriods(rows=rows, response=response, requests=requests)
 
     def fetch(
         self,
@@ -415,19 +522,39 @@ class FREDClient:
         hits = [SeriesInfo.from_api(s) for s in body.get("seriess") or []]
         return hits, int(body.get("count") or len(hits))
 
-    def vintage_dates(self, series_id: str) -> list[_dt.date]:
-        """Every date on which the series was revised or released (``/series/vintagedates``)."""
+    def vintage_dates(
+        self,
+        series_id: str,
+        *,
+        realtime_start: _dt.date | None = None,
+        realtime_end: _dt.date | None = None,
+    ) -> list[_dt.date]:
+        """Every date on which the series was revised or released (``/series/vintagedates``).
+
+        ``realtime_start``/``realtime_end`` bound the dates asked for; without
+        them FRED's defaults apply (its whole history). A date that does not
+        parse raises :class:`~dismal.fred.errors.FREDMalformedResponseError`.
+        """
+        sid = series_id.strip().upper()
         dates: list[_dt.date] = []
         offset = 0
         while True:
             body = self._request(
                 "series/vintagedates",
-                {"series_id": series_id.strip().upper(), "limit": 10000, "offset": offset},
+                {
+                    "series_id": sid,
+                    "realtime_start": _iso(realtime_start),
+                    "realtime_end": _iso(realtime_end),
+                    "limit": 10000,
+                    "offset": offset,
+                },
             )
             page = body.get("vintage_dates") or []
-            for raw in page:
-                d = _dt.date.fromisoformat(str(raw))
-                dates.append(d)
+            for i, raw in enumerate(page):
+                try:
+                    dates.append(strict_date(raw, "vintage date"))
+                except MalformedRowError as exc:
+                    raise _malformed_row(f"series {sid} vintage dates", offset + i, exc) from exc
             count = int(body.get("count") or 0)
             offset += len(page)
             if not page or offset >= count:
@@ -493,14 +620,113 @@ class FREDClient:
                 },
             )
             page = body.get("release_dates") or []
-            for raw in page:
-                rd = ReleaseDate.from_api(raw)
-                if rd is not None:
-                    out.append(rd)
+            for i, raw in enumerate(page):
+                try:
+                    out.append(ReleaseDate.from_api(raw))
+                except MalformedRowError as exc:
+                    raise _malformed_row("release dates", offset + i, exc) from exc
             count = int(body.get("count") or 0)
             offset += len(page)
             if not page or offset >= count:
                 break
+        return out
+
+    def series_release(
+        self, series_id: str, *, realtime_start: _dt.date, realtime_end: _dt.date
+    ) -> tuple[list[SeriesRelease], dict[str, Any]]:
+        """The release(s) that publish a series (``/series/release``), every row kept.
+
+        The real-time window is always sent, so the answer never depends on
+        FRED's today's-date default (ADR 0022 §7). An unknown series raises
+        :class:`~dismal.fred.errors.FREDNotFoundError` with FRED's message; a
+        response with no release row, or a malformed one, raises
+        :class:`~dismal.fred.errors.FREDMalformedResponseError`. Returns the rows
+        and the response's own metadata.
+        """
+        sid = series_id.strip().upper()
+        body = self._request(
+            "series/release",
+            {
+                "series_id": sid,
+                "realtime_start": _iso(realtime_start),
+                "realtime_end": _iso(realtime_end),
+            },
+        )
+        raw_rows = body.get("releases")
+        if not isinstance(raw_rows, list) or not raw_rows:
+            raise FREDMalformedResponseError(
+                f"series {sid}: no release row between {realtime_start} and {realtime_end}"
+            )
+        rows: list[SeriesRelease] = []
+        for i, raw in enumerate(raw_rows):
+            try:
+                rows.append(SeriesRelease.from_api(raw))
+            except MalformedRowError as exc:
+                raise _malformed_row(f"series {sid} release", i, exc) from exc
+        meta = {k: v for k, v in body.items() if k != "releases"}
+        return rows, meta
+
+    def release_calendar(
+        self,
+        release_id: int,
+        *,
+        realtime_start: _dt.date,
+        realtime_end: _dt.date,
+        include_no_data: bool = True,
+    ) -> list[ReleaseDate]:
+        """The release dates of one release (``/release/dates``), oldest first.
+
+        Sends ``realtime_start``/``realtime_end`` and, by default,
+        ``include_release_dates_with_no_data=true``, which is how FRED lists
+        scheduled future dates. Pages at 10,000 rows. A row without a release id
+        or a date, a row of another release, or a page that ends before the
+        stated ``count`` raises
+        :class:`~dismal.fred.errors.FREDMalformedResponseError`. An unknown
+        release raises :class:`~dismal.fred.errors.FREDNotFoundError`.
+        """
+        if isinstance(release_id, bool) or not isinstance(release_id, int) or release_id <= 0:
+            raise ValueError(f"release id must be a positive integer, not {release_id!r}")
+        where = f"release {release_id}"
+        out: list[ReleaseDate] = []
+        offset = 0
+        while True:
+            body = self._request(
+                "release/dates",
+                {
+                    "release_id": release_id,
+                    "realtime_start": _iso(realtime_start),
+                    "realtime_end": _iso(realtime_end),
+                    "include_release_dates_with_no_data": "true" if include_no_data else "false",
+                    "sort_order": "asc",
+                    "limit": LIMITS.release_dates_per_request,
+                    "offset": offset,
+                },
+            )
+            page = body.get("release_dates")
+            if not isinstance(page, list):
+                raise FREDMalformedResponseError(f"{where}: no 'release_dates' list")
+            count = body.get("count")
+            if not isinstance(count, int) or isinstance(count, bool) or count < 0:
+                raise FREDMalformedResponseError(f"{where}: 'count' is {count!r}")
+            for i, raw in enumerate(page):
+                try:
+                    row = ReleaseDate.from_api(raw)
+                except MalformedRowError as exc:
+                    raise _malformed_row(f"{where} dates", offset + i, exc) from exc
+                if row.release_id != release_id:
+                    raise _malformed_row(
+                        f"{where} dates",
+                        offset + i,
+                        MalformedRowError(f"'release_id' is {row.release_id}"),
+                    )
+                out.append(row)
+            offset += len(page)
+            if offset >= count:
+                break
+            if not page:
+                raise FREDMalformedResponseError(
+                    f"{where}: FRED reported {count} release dates and returned {offset}"
+                )
         return out
 
     # -- categories and sources ------------------------------------------------
@@ -528,6 +754,26 @@ class FREDClient:
     def sources(self) -> list[Source]:
         body = self._request("sources", {"limit": 1000})
         return [Source.from_api(s) for s in body.get("sources") or []]
+
+
+def check_output_type(output_type: int | None) -> None:
+    """Refuse every ``output_type`` dismal does not parse (ADR 0022 §3)."""
+    if output_type is None:
+        return
+    if isinstance(output_type, bool) or output_type not in SUPPORTED_OUTPUT_TYPES:
+        raise ValueError(
+            f"output_type {output_type!r} is not supported: dismal parses only output_type 1 "
+            "(observations by real-time period); types 2 to 4 are refused until they are "
+            "parsed and fixture-tested (docs/adr/0022-fred-full-vintage-and-release-calendar-"
+            "output.md, section 3)"
+        )
+
+
+def _malformed_row(what: str, index: int, exc: MalformedRowError) -> FREDMalformedResponseError:
+    return FREDMalformedResponseError(
+        f"{what}: row {index + 1} of the response: {exc}",
+        hint="nothing was dropped or guessed; report the response if it persists",
+    )
 
 
 def _dedupe(items: Iterable[str]) -> list[str]:

@@ -1,0 +1,220 @@
+{
+  "comment": "Synthetic: ids and values are invented, not BEA data. One NIPA table, quarterly, 2023-Q2..2024-Q1: BEA is asked for whole years and dismal keeps the window; thousands separators and the (D) marker stay as BEA's text.",
+  "args": [
+    "data",
+    "NIPA",
+    "--table",
+    "T99901",
+    "--frequency",
+    "Q",
+    "--start",
+    "2023-Q2",
+    "--end",
+    "2024-Q1",
+    "--document"
+  ],
+  "exit_code": 0,
+  "exchanges": [
+    {
+      "params": {
+        "method": "GetData",
+        "ResultFormat": "JSON",
+        "datasetname": "NIPA",
+        "Frequency": "Q",
+        "Year": "2023,2024",
+        "TableName": "T99901"
+      },
+      "status": 200,
+      "body": {
+        "BEAAPI": {
+          "Request": {
+            "RequestParam": [
+              {
+                "ParameterName": "METHOD",
+                "ParameterValue": "GetData"
+              },
+              {
+                "ParameterName": "RESULTFORMAT",
+                "ParameterValue": "JSON"
+              },
+              {
+                "ParameterName": "DATASETNAME",
+                "ParameterValue": "NIPA"
+              },
+              {
+                "ParameterName": "FREQUENCY",
+                "ParameterValue": "Q"
+              },
+              {
+                "ParameterName": "YEAR",
+                "ParameterValue": "2023,2024"
+              },
+              {
+                "ParameterName": "TABLENAME",
+                "ParameterValue": "T99901"
+              }
+            ]
+          },
+          "Results": {
+            "Statistic": "NIPA Table",
+            "UTCProductionTime": "2026-11-30T12:00:00.000",
+            "Dimensions": [
+              {
+                "Ordinal": "1",
+                "Name": "TableName",
+                "DataType": "string",
+                "IsValue": "0"
+              }
+            ],
+            "Data": [
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA1",
+                "LineNumber": "1",
+                "LineDescription": "Invented line 1",
+                "TimePeriod": "2023Q1",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "1,000,000",
+                "NoteRef": "T99901.1"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA2",
+                "LineNumber": "2",
+                "LineDescription": "Invented line 2",
+                "TimePeriod": "2023Q1",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "-4,321"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA1",
+                "LineNumber": "1",
+                "LineDescription": "Invented line 1",
+                "TimePeriod": "2023Q2",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "1,012,345",
+                "NoteRef": "T99901.1"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA2",
+                "LineNumber": "2",
+                "LineDescription": "Invented line 2",
+                "TimePeriod": "2023Q2",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "-4,311"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA1",
+                "LineNumber": "1",
+                "LineDescription": "Invented line 1",
+                "TimePeriod": "2023Q3",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "1,024,690",
+                "NoteRef": "T99901.1"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA2",
+                "LineNumber": "2",
+                "LineDescription": "Invented line 2",
+                "TimePeriod": "2023Q3",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "(D)"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA1",
+                "LineNumber": "1",
+                "LineDescription": "Invented line 1",
+                "TimePeriod": "2023Q4",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "1,037,035",
+                "NoteRef": "T99901.1"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA2",
+                "LineNumber": "2",
+                "LineDescription": "Invented line 2",
+                "TimePeriod": "2023Q4",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "-4,291"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA1",
+                "LineNumber": "1",
+                "LineDescription": "Invented line 1",
+                "TimePeriod": "2024Q1",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "1,049,380",
+                "NoteRef": "T99901.1"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA2",
+                "LineNumber": "2",
+                "LineDescription": "Invented line 2",
+                "TimePeriod": "2024Q1",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "-4,281"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA1",
+                "LineNumber": "1",
+                "LineDescription": "Invented line 1",
+                "TimePeriod": "2024Q2",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "1,061,725",
+                "NoteRef": "T99901.1"
+              },
+              {
+                "TableName": "T99901",
+                "SeriesCode": "TESTA2",
+                "LineNumber": "2",
+                "LineDescription": "Invented line 2",
+                "TimePeriod": "2024Q2",
+                "METRIC_NAME": "Current Dollars",
+                "CL_UNIT": "Level",
+                "UNIT_MULT": "6",
+                "DataValue": "-4,271"
+              }
+            ],
+            "Notes": [
+              {
+                "NoteRef": "T99901.1",
+                "NoteText": "Invented note on line 1."
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

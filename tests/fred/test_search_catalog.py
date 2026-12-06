@@ -127,3 +127,58 @@ def test_catalog_entry_record() -> None:
     rec = e.to_record()
     assert rec["tags"] == ["a"] and rec["aliases"] == ["b c"] and rec["source"] == "src"
     assert "b c" in e.search_text and "src" in e.search_text
+
+
+# The core series and inputs approved for the economic-indicators work (issue #10).
+INDICATOR_SERIES = (
+    "AWHMAN",
+    "ACOGNO",
+    "NEWORDER",
+    "T10YFF",
+    "NOCDFSA066MSFRBPHI",
+    "BAA10Y",
+    "W875RX1",
+    "CMRMTSPL",
+    "CFNAIMA3",
+    "USPHCI",
+    "UEMPMEAN",
+    "ULCMFG",
+    "MPRIME",
+    "CUSR0000SAS",
+    "USRECM",
+)
+
+
+@pytest.mark.parametrize("series_id", INDICATOR_SERIES)
+def test_indicator_series_found_by_id(series_id: str) -> None:
+    entry = catalog_entry(series_id.lower())
+    assert entry is not None and entry.series_id == series_id
+    top = search_series(series_id, series_catalog(), limit=1)
+    assert top and top[0].id == series_id and top[0].score == 100.0
+
+
+@pytest.mark.parametrize("series_id", INDICATOR_SERIES)
+def test_indicator_series_found_by_title(series_id: str) -> None:
+    entry = catalog_entry(series_id)
+    assert entry is not None
+    hits = search_series(entry.title, series_catalog(), limit=5)
+    # MPRIME shares FRED's title with DPRIME, so a title finds both at the top score.
+    best = [h.id for h in hits if h.score == hits[0].score]
+    assert series_id in best, hits
+
+
+def test_indicator_series_take_no_pinned_query() -> None:
+    """None of the new entries is the top hit of a pinned everyday phrase."""
+    pinned = [
+        "recession indicator",
+        "yield curve",
+        "credit spreads",
+        "fed funds rate",
+        "unemployment rate",
+        "industrial production",
+        "inflation rate",
+        "core inflation",
+    ]
+    for query in pinned:
+        top = search_series(query, series_catalog(), limit=1)
+        assert top and top[0].id not in INDICATOR_SERIES, (query, top[0].id)

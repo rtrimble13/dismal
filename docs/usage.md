@@ -39,7 +39,7 @@ document every option.
 
 | Command | Purpose |
 | --- | --- |
-| `data SERIES_ID...` | Observations for one or more series, with date range, frequency filter, catalog metadata and calculations. |
+| `data SERIES_ID...` | Observations for one or more series, with date range, frequency filter, catalog metadata and calculations; `--document` emits the versioned `dismal.bls.values` document. |
 | `latest SERIES_ID...` | The newest observation of each series. |
 | `search QUERY...` | Offline fuzzy search over the curated series catalog and the survey list. |
 | `surveys [show ABBR]` | The survey list; `show` prints one survey's metadata. |
@@ -52,7 +52,7 @@ document every option.
 
 | Command | Purpose |
 | --- | --- |
-| `data DATASET [NAME=VALUE...]` | Observations from any dataset (`GetData`), with table, frequency, geography, line and industry shortcuts. |
+| `data DATASET [NAME=VALUE...]` | Observations from any dataset (`GetData`), with table, frequency, geography, line and industry shortcuts; `--document` emits the versioned `dismal.bea.values` document. |
 | `latest DATASET ...` | The newest observation of each series of a table. |
 | `search QUERY...` | Offline fuzzy search over the curated table catalog and the dataset list; each hit carries a ready-to-run command. |
 | `datasets [show DATASET]` | The dataset list; `show` lists a dataset's parameters. |
@@ -65,14 +65,16 @@ document every option.
 
 | Command | Purpose |
 | --- | --- |
-| `data SERIES_ID...` | Observations for one or more series, with server-side units, frequency aggregation and `--as-of` vintages. |
+| `data SERIES_ID...` | Observations for one or more series, with server-side units, frequency aggregation and `--as-of` vintages; `--vintages all` or `--realtime-start D` emits every vintage as the `dismal.fred.vintages` document. |
 | `latest SERIES_ID...` | The newest observation of each series. |
 | `search QUERY...` | Offline fuzzy search over the curated series catalog. |
 | `series info SERIES_ID...` | Metadata for each series. |
 | `series search QUERY...` | The API's full-text search over every FRED series. |
 | `series vintages SERIES_ID` | Every release or revision date of a series (ALFRED). |
+| `series release SERIES_ID` | The release(s) that publish a series (`dismal.fred.series_release` in JSON). |
 | `series updates` | Series most recently updated on FRED. |
 | `releases [show ID \| series ID \| dates]` | The release list, one release, its series, or the release calendar. |
+| `releases calendar RELEASE_ID --start D --end D` | One release's dates in an explicit window (`dismal.fred.release_calendar` in JSON). |
 | `categories [children ID \| series ID]` | The category tree and the series in a category. |
 | `config`, `doctor`, `cache info\|clear`, `version` | Maintenance. |
 

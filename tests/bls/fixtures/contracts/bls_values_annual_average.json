@@ -1,0 +1,160 @@
+{
+  "comment": "Synthetic: ids and values are invented, not BLS data. --annual-average asks the API for M13 rows; --frequency annual keeps only them.",
+  "args": [
+    "data",
+    "TSTM00000001",
+    "--document",
+    "--start",
+    "2023",
+    "--end",
+    "2023",
+    "--annual-average",
+    "--frequency",
+    "annual"
+  ],
+  "exit_code": 0,
+  "exchanges": [
+    {
+      "payload": {
+        "seriesid": [
+          "TSTM00000001"
+        ],
+        "startyear": "2023",
+        "endyear": "2023",
+        "annualaverage": "true"
+      },
+      "status": 200,
+      "body": {
+        "status": "REQUEST_SUCCEEDED",
+        "responseTime": 41,
+        "message": [],
+        "Results": {
+          "series": [
+            {
+              "seriesID": "TSTM00000001",
+              "data": [
+                {
+                  "year": "2023",
+                  "period": "M13",
+                  "periodName": "Annual",
+                  "value": "100.65",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M12",
+                  "periodName": "December",
+                  "value": "101.2",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M11",
+                  "periodName": "November",
+                  "value": "101.1",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M10",
+                  "periodName": "October",
+                  "value": "101.0",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M09",
+                  "periodName": "September",
+                  "value": "100.9",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M08",
+                  "periodName": "August",
+                  "value": "100.8",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M07",
+                  "periodName": "July",
+                  "value": "100.7",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M06",
+                  "periodName": "June",
+                  "value": "100.6",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M05",
+                  "periodName": "May",
+                  "value": "100.5",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M04",
+                  "periodName": "April",
+                  "value": "100.4",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M03",
+                  "periodName": "March",
+                  "value": "100.3",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M02",
+                  "periodName": "February",
+                  "value": "100.2",
+                  "footnotes": [
+                    {}
+                  ]
+                },
+                {
+                  "year": "2023",
+                  "period": "M01",
+                  "periodName": "January",
+                  "value": "100.1",
+                  "footnotes": [
+                    {}
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

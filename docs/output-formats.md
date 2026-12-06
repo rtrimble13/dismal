@@ -93,6 +93,25 @@ prints the API's own shape (merged across split requests, after client-side
 filtering, with any key removed). JSON only; the exact shape is documented
 per source.
 
+## Contract documents
+
+A few commands emit, in JSON, a versioned document meant to be landed by a
+program as it is (fafnir's economic-indicators loader is the first reader). Each
+names itself by `contract` and an integer `contract_version`, carries the
+`dismal_version` that wrote it, keeps every value as the agency's text (no
+float on the path), holds no wall-clock time and no key, and ships a JSON
+Schema (Draft 2020-12) in the package. Within a version fields are only added;
+anything else is a new `contract_version` and a major release, which the CI
+version gate enforces ([ADR 0022](adr/0022-fred-full-vintage-and-release-calendar-output.md) §9).
+
+| Command | `contract` v | Schema in the package | Reference |
+| --- | --- | --- | --- |
+| `dismal fred data ID --vintages all` / `--realtime-start D` | `dismal.fred.vintages` 1 | `dismal/fred/schemas/vintages.v1.schema.json` | [fred/output-formats.md](fred/output-formats.md#contract-documents-adr-0022) |
+| `dismal fred series release ID` | `dismal.fred.series_release` 1 | `dismal/fred/schemas/series_release.v1.schema.json` | same |
+| `dismal fred releases calendar ID --start D --end D` | `dismal.fred.release_calendar` 1 | `dismal/fred/schemas/release_calendar.v1.schema.json` | same |
+| `dismal bls data ID... --document --start P --end P` | `dismal.bls.values` 1 | `dismal/bls/schemas/values.v1.schema.json` | [bls/output-formats.md](bls/output-formats.md#the-values-document-dismalblsvalues-v1) |
+| `dismal bea data DATASET ... --document` | `dismal.bea.values` 1 | `dismal/bea/schemas/values.v1.schema.json` | [bea/output-formats.md](bea/output-formats.md#the-values-document-dismalbeavalues-v1) |
+
 ## JSON-only commands
 
 `config`, `doctor` (per source and top level) and the single-object commands

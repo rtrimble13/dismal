@@ -55,6 +55,15 @@ class BLSQuotaError(BLSAPIError):
     exit_code = ExitCode.QUOTA
 
 
+class BLSMalformedResponseError(BLSError):
+    """A successful response whose content dismal cannot use as it stands."""
+
+    exit_code = ExitCode.API
+
+    def __init__(self, message: str, *, hint: str | None = None) -> None:
+        super().__init__(f"malformed BLS response: {message}", hint=hint)
+
+
 class BLSNoDataError(BLSError):
     """Raised in ``--strict`` mode when a requested series returned no observations."""
 
@@ -66,6 +75,7 @@ __all__ = [
     "BLSConfigError",
     "BLSError",
     "BLSHTTPError",
+    "BLSMalformedResponseError",
     "BLSNetworkError",
     "BLSNoDataError",
     "BLSQuotaError",

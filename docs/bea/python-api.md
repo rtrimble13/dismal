@@ -56,7 +56,7 @@ echoed back.
 ## Models (`dismal.bea.models`)
 
 - `DataResponse(dataset, series, notes, dimensions, params, statistic,
-  production_time, request_count)` with `.get(series_id)`, `.note_text(refs)`,
+  production_time, request_count, series_tables, rows_without_period)` with `.get(series_id)`, `.note_text(refs)`,
   `.rows()` and `.to_api_dict()`.
 - `Series(series_id, title, data, attributes)` with `.merge()`, `.sort()` and
   `.latest`. `attributes` holds the snake_cased dimension columns.
@@ -80,6 +80,7 @@ optional `.hint`:
 | `BEAHTTPError` | 3 | HTTP 4xx/5xx or non-JSON body |
 | `BEAAPIError` | 3 | the API returned an `Error` object (`.code`, `.description`) |
 | `BEAQuotaError` | 4 | rate limit (error text or HTTP 429) |
+| `BEAMalformedResponseError` | 3 | raised by the values document when a `DataValue` is not text or a column is a JSON number with a fraction |
 | `BEANoDataError` | 6 | raised by the CLI in `--strict` mode |
 
 ## Other modules
@@ -94,6 +95,7 @@ optional `.hint`:
 | `dismal.bea.search` | `score_text`, `search_tables`, `search_datasets`, `search_rows` |
 | `dismal.bea.catalog` | bundled `table_catalog()` and `bundled_datasets()` |
 | `dismal.bea.config` | `Settings` |
+| `dismal.bea.contracts` | `values_document(client, dataset, params, *, table_param=None, tables=None, start=None, end=None, frequencies=None)`, the `dismal.bea.values` v1 document; `schema_path()`, `load_schema()` ([output-formats.md](output-formats.md#the-values-document-dismalbeavalues-v1)) |
 
 The public surface is what `dismal.bea.__all__` exports plus the modules above;
 other names may change between minor versions. `dismal.__version__` is the

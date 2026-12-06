@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling>=1.25", "hatch-vcs>=0.4"]
+requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
@@ -61,17 +61,10 @@ Issues = "https://github.com/rtrimble13/dismal/issues"
 Changelog = "https://github.com/rtrimble13/dismal/blob/main/CHANGELOG.md"
 
 # --- Versioning -------------------------------------------------------------
-# The version is derived from git tags of the form vX.Y.Z (see docs/adr/0006).
+# The version is written once, `__version__` in src/dismal/__init__.py, and read
+# from there (docs/adr/0021). A pull request that changes what ships raises it.
 [tool.hatch.version]
-source = "vcs"
-fallback-version = "0.0.0"
-
-[tool.hatch.version.raw-options]
-version_scheme = "guess-next-dev"
-local_scheme = "no-local-version"
-
-[tool.hatch.build.hooks.vcs]
-version-file = "src/dismal/_version.py"
+path = "src/dismal/__init__.py"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/dismal"]
@@ -110,10 +103,6 @@ strict = true
 warn_unreachable = true
 files = ["src/dismal"]
 ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = "dismal._version"
-ignore_errors = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

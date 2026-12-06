@@ -2,14 +2,33 @@
 
 All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
-[Semantic Versioning](https://semver.org/) as `vMAJOR.MINOR.PATCH` git tags.
+[Semantic Versioning](https://semver.org/).
 
-Releases are cut by the **Bump version** GitHub Actions workflow, which moves the
-*Unreleased* section below under the new version heading.
+Every version that reaches `main` is a release
+([ADR 0021](docs/adr/0021-every-version-on-main-is-a-release.md)). A pull request
+that changes what ships writes its changes under *Unreleased* and runs
+`make bump BUMP=patch|minor|major`, which raises `__version__` and turns
+*Unreleased* into the release's dated section; merging it publishes the tag
+`vX.Y.Z` and a GitHub release whose text is that section
+([docs/releasing.md](docs/releasing.md)).
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-06
+
 ### Added
 
+- Release-on-merge ([ADR 0021](docs/adr/0021-every-version-on-main-is-a-release.md),
+  [#3](https://github.com/rtrimble13/dismal/issues/3)): the version is written once,
+  `__version__` in `src/dismal/__init__.py`, and `pyproject.toml` reads it with
+  hatch's `path` source. A CI version gate (`scripts/check_version.py`,
+  `.github/workflows/version.yml`) fails a pull request that changes `src/` or
+  `pyproject.toml` and keeps or lowers the version, or that changes a shipped
+  contract's `contract_version` without raising the major version.
+  `make bump BUMP=patch|minor|major|X.Y.Z` sets the version from `main`'s and
+  dates this file's *Unreleased* section; `make version` shows both versions.
+  Each push to `main` publishes `v<__version__>` if it has no GitHub release yet,
+  after building, installing and testing the wheel.
 - `dismal`: one command-line client and Python package consolidating the
   former stand-alone `bls`, `bea` and `fred` tools
   ([ADR 0010](docs/adr/0010-one-cli-per-source-subcommands.md)). Each source
@@ -28,6 +47,9 @@ Releases are cut by the **Bump version** GitHub Actions workflow, which moves th
 
 ### Changed
 
+- The version no longer comes from git tags: `hatch-vcs`, its build hook and the
+  generated `src/dismal/_version.py` are gone, so a checkout with no tags reports
+  the true version instead of a development one such as `0.0.1.dev4`.
 - Console scripts: `bls`, `bea` and `fred` are replaced by `dismal <source>`.
 - Python imports: `bls` -> `dismal.bls`, `bea` -> `dismal.bea`,
   `fred` -> `dismal.fred` (module paths move 1:1; class names are unchanged).
@@ -42,6 +64,13 @@ Releases are cut by the **Bump version** GitHub Actions workflow, which moves th
 - `config` records carry a `source` field.
 - BLS: `--series-file` reports an unreadable file as a usage error (exit 2),
   as `fred` already did.
+
+### Removed
+
+- The **Bump version** workflow, `scripts/next_version.py`, `make release`,
+  `make release-dry`, and the release workflow's tag-push trigger
+  ([ADR 0006](docs/adr/0006-version-from-git-tags.md), superseded). A tag pushed
+  by hand releases nothing.
 
 ### Carried over
 

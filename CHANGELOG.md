@@ -14,6 +14,8 @@ that changes what ships writes its changes under *Unreleased* and runs
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
 ### Added
 
 - `dismal fred search` finds the fifteen FRED series that fafnir's economic

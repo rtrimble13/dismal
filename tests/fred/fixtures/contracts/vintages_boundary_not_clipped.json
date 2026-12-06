@@ -1,0 +1,115 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. Chunked responses in which FRED does not clip a period to dismal's chunk: the join rule would not hold, so the command stops (exit 3).",
+  "args": [
+    "data",
+    "TESTD2",
+    "--vintages",
+    "all",
+    "--format",
+    "json"
+  ],
+  "chunk_size": 1,
+  "exit_code": 3,
+  "stderr": [
+    "crosses dismal's chunk",
+    "did not clip"
+  ],
+  "exchanges": [
+    {
+      "path": "series/vintagedates",
+      "params": {
+        "series_id": "TESTD2",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "limit": "10000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "order_by": "vintage_date",
+        "sort_order": "asc",
+        "count": 2,
+        "offset": 0,
+        "limit": 10000,
+        "vintage_dates": [
+          "2021-01-05",
+          "2021-01-06"
+        ]
+      }
+    },
+    {
+      "path": "series/observations",
+      "params": {
+        "series_id": "TESTD2",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "2021-01-05",
+        "units": "lin",
+        "output_type": "1",
+        "sort_order": "asc",
+        "limit": "100000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "2021-01-05",
+        "observation_start": "1600-01-01",
+        "observation_end": "9999-12-31",
+        "units": "lin",
+        "output_type": 1,
+        "file_type": "json",
+        "order_by": "observation_date",
+        "sort_order": "asc",
+        "count": 1,
+        "offset": 0,
+        "limit": 100000,
+        "observations": [
+          {
+            "realtime_start": "2021-01-05",
+            "realtime_end": "9999-12-31",
+            "date": "2021-01-04",
+            "value": "3.0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "series/observations",
+      "params": {
+        "series_id": "TESTD2",
+        "realtime_start": "2021-01-06",
+        "realtime_end": "9999-12-31",
+        "units": "lin",
+        "output_type": "1",
+        "sort_order": "asc",
+        "limit": "100000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "2021-01-06",
+        "realtime_end": "9999-12-31",
+        "observation_start": "1600-01-01",
+        "observation_end": "9999-12-31",
+        "units": "lin",
+        "output_type": 1,
+        "file_type": "json",
+        "order_by": "observation_date",
+        "sort_order": "asc",
+        "count": 1,
+        "offset": 0,
+        "limit": 100000,
+        "observations": [
+          {
+            "realtime_start": "2021-01-05",
+            "realtime_end": "9999-12-31",
+            "date": "2021-01-04",
+            "value": "3.0"
+          }
+        ]
+      }
+    }
+  ]
+}

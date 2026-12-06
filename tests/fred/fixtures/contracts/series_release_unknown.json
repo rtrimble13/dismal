@@ -1,0 +1,29 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. An unknown series: FRED's message, exit 3.",
+  "args": [
+    "series",
+    "release",
+    "TESTNONE",
+    "--format",
+    "json"
+  ],
+  "exit_code": 3,
+  "stderr": [
+    "The series does not exist."
+  ],
+  "exchanges": [
+    {
+      "path": "series/release",
+      "params": {
+        "series_id": "TESTNONE",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31"
+      },
+      "status": 400,
+      "body": {
+        "error_code": 400,
+        "error_message": "Bad Request.  The series does not exist."
+      }
+    }
+  ]
+}

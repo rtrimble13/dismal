@@ -1,0 +1,82 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. The second row is malformed (no 'date' field): the command stops (exit 3) and names the series and the row; nothing is dropped.",
+  "args": [
+    "data",
+    "TESTM4",
+    "--vintages",
+    "all",
+    "--format",
+    "json"
+  ],
+  "exit_code": 3,
+  "stderr": [
+    "series TESTM4: row 2 of the response",
+    "no 'date' field"
+  ],
+  "exchanges": [
+    {
+      "path": "series/vintagedates",
+      "params": {
+        "series_id": "TESTM4",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "limit": "10000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "order_by": "vintage_date",
+        "sort_order": "asc",
+        "count": 1,
+        "offset": 0,
+        "limit": 10000,
+        "vintage_dates": [
+          "2020-02-07"
+        ]
+      }
+    },
+    {
+      "path": "series/observations",
+      "params": {
+        "series_id": "TESTM4",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "units": "lin",
+        "output_type": "1",
+        "sort_order": "asc",
+        "limit": "100000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "observation_start": "1600-01-01",
+        "observation_end": "9999-12-31",
+        "units": "lin",
+        "output_type": 1,
+        "file_type": "json",
+        "order_by": "observation_date",
+        "sort_order": "asc",
+        "count": 2,
+        "offset": 0,
+        "limit": 100000,
+        "observations": [
+          {
+            "realtime_start": "2020-02-07",
+            "realtime_end": "9999-12-31",
+            "date": "2020-01-01",
+            "value": "1.0"
+          },
+          {
+            "realtime_start": "2020-02-07",
+            "realtime_end": "9999-12-31",
+            "value": "2.0"
+          }
+        ]
+      }
+    }
+  ]
+}

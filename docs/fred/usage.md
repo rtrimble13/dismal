@@ -61,6 +61,29 @@ With neither flag the whole history of the series is returned.
 | `--raw` | Print API-shaped JSON: the request parameters, messages and, per series, the observations with their original string values. JSON only; the key is never included. |
 | `--strict` | Exit 6 when any requested series has no observations (unknown id, empty range). |
 
+### Every vintage: `--vintages all`, `--realtime-start D [--realtime-end D]`
+
+Emit every real-time period of one series ([ADR 0022](../adr/0022-fred-full-vintage-and-release-calendar-output.md)):
+each value FRED published for each observation date, with the real-time period
+it stood. With `--format json` the output is the `dismal.fred.vintages` v1
+document ([output-formats.md](output-formats.md#dismalfredvintages-v1)); other
+formats emit its rows.
+
+| Option | Meaning |
+| --- | --- |
+| `--vintages all` | The whole real-time history, `1776-07-04` to `9999-12-31`. |
+| `--realtime-start D` | The real-time window's first date (`YYYY-MM-DD`). |
+| `--realtime-end D` | Its last date; needs `--realtime-start`. Default `9999-12-31`. |
+
+One series per call. `--start`/`--end` still bound the observation dates, and
+`--units lin` is the only transformation. `--as-of`, `--latest`, `--years`,
+`--frequency`, `--aggregation`, `--layout wide`, `--raw` and `--meta` are
+refused (exit 2), as are `--descending` and `--columns` with `--format json`:
+the document has one order and every field. `--strict` exits 6 when there are
+no rows. The command asks `/series/vintagedates` once, then asks for the rows in
+chunks of 1,000 vintage dates (the size is set from the keyed probe, issue #4),
+and rejoins the periods its own chunk boundaries split.
+
 ### Examples
 
 ```bash
@@ -70,6 +93,8 @@ dismal fred data DGS10 --frequency m --aggregation eop --start 2015
 dismal fred data GDPC1 --units pca --years 10 --columns date,value
 dismal fred data PAYEMS --as-of 2024-02-02 --start 2023-06
 cat ids.txt | dismal fred data -S - --years 1 --strict -f jsonl > out.jsonl
+dismal fred data GDPC1 --vintages all --format json > gdpc1.vintages.json
+dismal fred data PAYEMS --realtime-start 2026-11-01 --format json   # every vintage since
 ```
 
 ## `dismal fred latest SERIES_ID... [options]`
@@ -125,6 +150,16 @@ on stderr gives the total.
 Every date on which the series was released or revised (ALFRED). Columns:
 `series_id, vintage_date`.
 
+## `dismal fred series release SERIES_ID`
+
+The release or releases that publish the series, with the real-time period of
+each (`/series/release`). `--realtime-start D` and `--realtime-end D` narrow the
+window; the default is the whole real-time history. With `--format json` the
+output is the `dismal.fred.series_release` v1 document
+([output-formats.md](output-formats.md#dismalfredseries_release-v1)); other
+formats emit `series_id, id, name, press_release, link, realtime_start,
+realtime_end`. An unknown id is an API error (exit 3).
+
 ## `dismal fred series updates [-n N]`
 
 Series most recently updated on FRED, newest first (live).
@@ -137,6 +172,16 @@ Series most recently updated on FRED, newest first (live).
 53 [-n N]` lists the series published in a release. `releases dates [--days
 N]` lists the release calendar for the next N days (default 14; negative for
 the past): `date, release_id, release_name`.
+
+## `dismal fred releases calendar RELEASE_ID --start D --end D`
+
+One release's dates in a window, including dates on which it published no data
+(`/release/dates`). Both bounds are required and are dates (`YYYY-MM-DD`, or a
+coarser spec resolved to its first and last day): the command never counts a
+window from today's date, unlike `releases dates --days N`. With `--format json`
+the output is the `dismal.fred.release_calendar` v1 document
+([output-formats.md](output-formats.md#dismalfredrelease_calendar-v1)); other
+formats emit `release_id, date`.
 
 ## `dismal fred categories` / `categories children ID` / `categories series ID`
 

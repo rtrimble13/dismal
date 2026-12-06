@@ -1,0 +1,62 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. The mode issue #4 may call for: the release's whole list is asked for and dismal keeps the window's dates (the test sets the mode).",
+  "args": [
+    "releases",
+    "calendar",
+    "9001",
+    "--start",
+    "2026-01-01",
+    "--end",
+    "2026-03-31",
+    "--format",
+    "json"
+  ],
+  "calendar_filtered_by": "dismal",
+  "exit_code": 0,
+  "exchanges": [
+    {
+      "path": "release/dates",
+      "params": {
+        "release_id": "9001",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "include_release_dates_with_no_data": "true",
+        "sort_order": "asc",
+        "limit": "10000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "order_by": "release_date",
+        "sort_order": "asc",
+        "count": 5,
+        "offset": 0,
+        "limit": 10000,
+        "release_dates": [
+          {
+            "release_id": 9001,
+            "date": "2025-12-05"
+          },
+          {
+            "release_id": 9001,
+            "date": "2026-01-09"
+          },
+          {
+            "release_id": 9001,
+            "date": "2026-02-06"
+          },
+          {
+            "release_id": 9001,
+            "date": "2026-03-06"
+          },
+          {
+            "release_id": 9001,
+            "date": "2026-04-03"
+          }
+        ]
+      }
+    }
+  ]
+}

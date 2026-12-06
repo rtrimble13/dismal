@@ -1,0 +1,39 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. A release row without an id: the command stops (exit 3); no id is read as 0.",
+  "args": [
+    "series",
+    "release",
+    "TESTM1",
+    "--format",
+    "json"
+  ],
+  "exit_code": 3,
+  "stderr": [
+    "series TESTM1 release: row 1",
+    "'id' is None"
+  ],
+  "exchanges": [
+    {
+      "path": "series/release",
+      "params": {
+        "series_id": "TESTM1",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "releases": [
+          {
+            "realtime_start": "1776-07-04",
+            "realtime_end": "9999-12-31",
+            "name": "Test Release One",
+            "press_release": true,
+            "link": "https://example.invalid/test-release-one"
+          }
+        ]
+      }
+    }
+  ]
+}

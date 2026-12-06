@@ -8,10 +8,12 @@ from typing import Annotated, Optional
 
 import typer
 
+from dismal.fred import contracts
 from dismal.fred.cli._common import (
     State,
     build_client,
     collect_series_ids,
+    emit_document,
     emit_json,
     emit_records,
     get_state,
@@ -115,6 +117,36 @@ AS_OF_OPT = Annotated[
         show_default=False,
     ),
 ]
+VINTAGES_OPT = Annotated[
+    Optional[str],  # noqa: UP045
+    typer.Option(
+        "--vintages",
+        help=(
+            "'all': every ALFRED real-time period of ONE series, as FRED's text "
+            "(--realtime-start 1776-07-04 --realtime-end 9999-12-31). With --format json "
+            "the output is the dismal.fred.vintages v1 document (ADR 0022)."
+        ),
+        show_default=False,
+    ),
+]
+REALTIME_START_OPT = Annotated[
+    Optional[str],  # noqa: UP045
+    typer.Option(
+        "--realtime-start",
+        help="Every real-time period of ONE series from this date (YYYY-MM-DD); the "
+        "vintage mode, as --vintages all over a window.",
+        show_default=False,
+    ),
+]
+REALTIME_END_OPT = Annotated[
+    Optional[str],  # noqa: UP045
+    typer.Option(
+        "--realtime-end",
+        help="End of the real-time window (YYYY-MM-DD; default 9999-12-31). Needs "
+        "--realtime-start.",
+        show_default=False,
+    ),
+]
 META_OPT = Annotated[
     bool,
     typer.Option(
@@ -172,9 +204,50 @@ def _run_data(
     fmt: OutputFormat | None,
     output: Path | None,
     columns: str | None,
+    vintages: str | None = None,
+    realtime_start: str | None = None,
+    realtime_end: str | None = None,
 ) -> None:
     state: State = get_state(ctx)
     ids = collect_series_ids(series or [], series_file)
+    if vintages is not None or realtime_start is not None or realtime_end is not None:
+        refused = [
+            flag
+            for flag, given in (
+                ("--as-of", as_of is not None),
+                ("--latest", latest),
+                ("--years", years is not None),
+                ("--frequency", frequency is not None),
+                ("--aggregation", aggregation is not None),
+                ("--layout wide", layout == "wide"),
+                ("--raw", raw),
+                ("--meta", meta),
+            )
+            if given
+        ]
+        if units is not None and normalise_units(units) != "lin":
+            refused.append(f"--units {units}")
+        if refused:
+            raise typer.BadParameter(
+                f"the vintage mode does not take {', '.join(refused)}: it returns FRED's "
+                "levels as text, one series per call (ADR 0022 section 1); transform on "
+                "read, and use `dismal fred series info` for the metadata"
+            )
+        _run_vintages(
+            state,
+            ids,
+            vintages=vintages,
+            realtime_start=realtime_start,
+            realtime_end=realtime_end,
+            start=start,
+            end=end,
+            descending=descending,
+            strict=strict,
+            fmt=fmt,
+            output=output,
+            columns=columns,
+        )
+        return
     lo, hi = _resolve_dates(start, end, years, latest)
     if layout not in {"long", "wide"}:
         raise typer.BadParameter("--layout must be 'long' or 'wide'")
@@ -237,6 +310,83 @@ def _run_data(
     emit_records(state, records, out_fmt, output, columns=cols, title="FRED data")
 
 
+def _realtime_window(
+    vintages: str | None, realtime_start: str | None, realtime_end: str | None
+) -> tuple[_dt.date, _dt.date]:
+    """The real-time window of the vintage mode; never taken from today's date."""
+    if vintages is not None:
+        if vintages.strip().lower() != "all":
+            raise typer.BadParameter(f"--vintages takes 'all', not {vintages!r}")
+        if realtime_start is not None or realtime_end is not None:
+            raise typer.BadParameter(
+                "--vintages all is the whole real-time range; drop --realtime-start/--realtime-end"
+            )
+        return contracts.REALTIME_MIN, contracts.REALTIME_MAX
+    if realtime_start is None:
+        raise typer.BadParameter(
+            "--realtime-end needs --realtime-start (or use --vintages all for the whole range)"
+        )
+    lo = parse_iso_date(realtime_start)
+    hi = parse_iso_date(realtime_end) if realtime_end is not None else contracts.REALTIME_MAX
+    if hi < lo:
+        raise typer.BadParameter(f"--realtime-end {hi} precedes --realtime-start {lo}")
+    return lo, hi
+
+
+def _run_vintages(
+    state: State,
+    ids: list[str],
+    *,
+    vintages: str | None,
+    realtime_start: str | None,
+    realtime_end: str | None,
+    start: str | None,
+    end: str | None,
+    descending: bool,
+    strict: bool,
+    fmt: OutputFormat | None,
+    output: Path | None,
+    columns: str | None,
+) -> None:
+    """``dismal fred data ID --vintages all`` / ``--realtime-start D``: ADR 0022 §1, §6."""
+    if len(ids) != 1:
+        raise typer.BadParameter(
+            f"the vintage mode takes one series per call, not {len(ids)} ({', '.join(ids)})"
+        )
+    rt_lo, rt_hi = _realtime_window(vintages, realtime_start, realtime_end)
+    lo = parse_date_spec(start).start if start else None
+    hi = parse_date_spec(end).end if end else None
+    if lo and hi and hi < lo:
+        raise typer.BadParameter(f"--end {hi} precedes --start {lo}")
+    out_fmt = resolve_format(state, fmt)
+    if out_fmt is OutputFormat.JSON and (descending or columns):
+        raise typer.BadParameter(
+            "--format json emits the dismal.fred.vintages document, whose rows and fields "
+            "are fixed; --descending and --columns apply to the other formats"
+        )
+    with build_client(state) as client:
+        document = contracts.vintages_document(
+            client, ids[0], realtime_start=rt_lo, realtime_end=rt_hi, start=lo, end=hi
+        )
+    for message in document["messages"]:
+        warn(state, message)
+    if strict and not document["observations"]:
+        raise FREDNoDataError(
+            f"{ids[0]} returned no observations between {rt_lo} and {rt_hi}",
+            hint="check the id with `dismal fred series info` or widen the window",
+        )
+    if out_fmt is OutputFormat.JSON:
+        emit_document(state, document, output)
+        return
+    records: list[dict[str, object]] = [
+        {"series_id": document["series_id"], **row} for row in document["observations"]
+    ]
+    if descending:
+        records.reverse()
+    cols = select_columns(records, parse_columns(columns))
+    emit_records(state, records, out_fmt, output, columns=cols, title=f"{ids[0]} real-time periods")
+
+
 def register(app: typer.Typer) -> None:
     @app.command("data", rich_help_panel="Data")
     @handle_errors
@@ -278,6 +428,9 @@ def register(app: typer.Typer) -> None:
         frequency: FREQUENCY_OPT = None,
         aggregation: AGGREGATION_OPT = None,
         as_of: AS_OF_OPT = None,
+        vintages: VINTAGES_OPT = None,
+        realtime_start: REALTIME_START_OPT = None,
+        realtime_end: REALTIME_END_OPT = None,
         meta: META_OPT = False,
         layout: Annotated[
             str,
@@ -316,6 +469,10 @@ def register(app: typer.Typer) -> None:
           dismal fred data DGS10 DGS2 --frequency m --years 10 --layout wide -f csv -o yields.csv
 
           dismal fred data PAYEMS --as-of 2024-02-02 --years 1              # as first published
+
+          dismal fred data PAYEMS --vintages all --format json              # every vintage
+
+          dismal fred data PAYEMS --realtime-start 2026-11-01 --format json  # periods since a date
         """
         _run_data(
             ctx,
@@ -337,6 +494,9 @@ def register(app: typer.Typer) -> None:
             fmt=fmt,
             output=output,
             columns=columns,
+            vintages=vintages,
+            realtime_start=realtime_start,
+            realtime_end=realtime_end,
         )
 
     @app.command("latest", rich_help_panel="Data")

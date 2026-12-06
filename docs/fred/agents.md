@@ -15,7 +15,14 @@ is intentionally terse; link to it from your skill instead of copying it.
 - **Series ids are upper-cased and de-duplicated**; order of output follows the
   order given. Unknown ids are warnings, not errors, unless `--strict`.
 - **Rows are chronological** per series unless `--descending`.
-- **Values are the current vintage** unless `--as-of` is given.
+- **Values are the current vintage** unless `--as-of` is given, or the
+  vintage mode (`--vintages all`, `--realtime-start D`) asks for every one.
+- **The contract documents are versioned** (`dismal.fred.vintages`,
+  `dismal.fred.series_release`, `dismal.fred.release_calendar`, each version 1):
+  check `contract` and `contract_version` before reading, keep values as the
+  text they are (`"."` is FRED's missing value), and validate against the
+  schema the package ships ([output-formats.md](output-formats.md#contract-documents-adr-0022)).
+  None of them reads today's date: pass every bound.
 - **Nothing is cached except metadata** (releases, categories). Every
   `dismal fred data` call hits the API.
 
@@ -95,10 +102,25 @@ Health check before a batch (1 request):
 dismal fred doctor >/dev/null && echo ok
 ```
 
+Every vintage of a series, and its release dates, for a loader:
+
+```bash
+dismal fred data GDPC1 --vintages all --format json > gdpc1.json          # backfill
+dismal fred data GDPC1 --realtime-start 2026-12-01 --format json          # since a date
+dismal fred series release GDPC1 --format json                            # which release
+dismal fred releases calendar 53 --start 2026-01-01 --end 2026-12-31 --format json
+```
+
+A malformed or truncated response exits 3 with nothing on stdout; a vintage
+date that starts no row is listed in the document's `messages` until issue #4
+settles the rule.
+
 ## Request budget
 
 A `dismal fred data` call issues one request per series (two with `--meta`), each
-returning at most 100,000 observations per page. The key allows 120 requests
+returning at most 100,000 observations per page. The vintage mode issues one
+`/series/vintagedates` request, then one per chunk of 1,000 vintage dates (more
+if a chunk pages). The key allows 120 requests
 per minute. Batch ids into one call, prefer `--latest` for monitoring, and
 narrow with `--start/--end` so only the needed rows are transferred.
 

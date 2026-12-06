@@ -1,0 +1,99 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. The same responses, emitted for people as CSV: value stays FRED's text.",
+  "args": [
+    "data",
+    "TESTM1",
+    "--vintages",
+    "all",
+    "--format",
+    "csv"
+  ],
+  "exit_code": 0,
+  "exchanges": [
+    {
+      "path": "series/vintagedates",
+      "params": {
+        "series_id": "TESTM1",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "limit": "10000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "order_by": "vintage_date",
+        "sort_order": "asc",
+        "count": 3,
+        "offset": 0,
+        "limit": 10000,
+        "vintage_dates": [
+          "2020-02-07",
+          "2020-03-06",
+          "2020-04-03"
+        ]
+      }
+    },
+    {
+      "path": "series/observations",
+      "params": {
+        "series_id": "TESTM1",
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "units": "lin",
+        "output_type": "1",
+        "sort_order": "asc",
+        "limit": "100000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "1776-07-04",
+        "realtime_end": "9999-12-31",
+        "observation_start": "1600-01-01",
+        "observation_end": "9999-12-31",
+        "units": "lin",
+        "output_type": 1,
+        "file_type": "json",
+        "order_by": "observation_date",
+        "sort_order": "asc",
+        "count": 5,
+        "offset": 0,
+        "limit": 100000,
+        "observations": [
+          {
+            "realtime_start": "2020-02-07",
+            "realtime_end": "2020-03-05",
+            "date": "2020-01-01",
+            "value": "100.0"
+          },
+          {
+            "realtime_start": "2020-03-06",
+            "realtime_end": "9999-12-31",
+            "date": "2020-01-01",
+            "value": "100.2"
+          },
+          {
+            "realtime_start": "2020-03-06",
+            "realtime_end": "2020-04-02",
+            "date": "2020-02-01",
+            "value": "."
+          },
+          {
+            "realtime_start": "2020-04-03",
+            "realtime_end": "9999-12-31",
+            "date": "2020-02-01",
+            "value": "101.5"
+          },
+          {
+            "realtime_start": "2020-04-03",
+            "realtime_end": "9999-12-31",
+            "date": "2020-03-01",
+            "value": "102.1"
+          }
+        ]
+      }
+    }
+  ]
+}

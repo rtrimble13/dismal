@@ -24,6 +24,29 @@ that changes what ships writes its changes under *Unreleased* and runs
   fafnir's inventory; frequency, units and seasonal adjustment have not yet been
   checked against `dismal fred series info`, which needs a FRED key.
 
+- `dismal fred data ID --vintages all`, or `--realtime-start D [--realtime-end D]`,
+  emits every ALFRED real-time period of one series as the versioned
+  `dismal.fred.vintages` v1 document, values as FRED's text, asked at
+  `output_type=1` in chunks of 1,000 vintage dates, with the periods dismal's
+  own chunk boundaries split rejoined and a vintage date that starts no row
+  named in `messages` ([ADR 0022](docs/adr/0022-fred-full-vintage-and-release-calendar-output.md),
+  [#5](https://github.com/rtrimble13/dismal/issues/5),
+  [#6](https://github.com/rtrimble13/dismal/issues/6)). Other formats emit its
+  rows. The chunk size and whether a missing vintage date is fatal are set
+  from the keyed probe, [#4](https://github.com/rtrimble13/dismal/issues/4).
+- `dismal fred series release ID` emits the release(s) that publish a series
+  as `dismal.fred.series_release` v1
+  ([#7](https://github.com/rtrimble13/dismal/issues/7)), and
+  `dismal fred releases calendar RELEASE_ID --start D --end D` one release's
+  dates in an explicit window as `dismal.fred.release_calendar` v1
+  ([#8](https://github.com/rtrimble13/dismal/issues/8)). Neither reads today's
+  date.
+- Each document's JSON Schema ships in the package
+  (`dismal/fred/schemas/*.v1.schema.json`), and contract tests replay
+  synthetic, hand-written FRED exchanges and compare the output byte for byte
+  ([#9](https://github.com/rtrimble13/dismal/issues/9)); see
+  [docs/development.md](docs/development.md#contract-fixtures).
+
 ### Changed
 
 - FRED rows are parsed strictly ([ADR 0022](docs/adr/0022-fred-full-vintage-and-release-calendar-output.md)

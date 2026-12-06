@@ -1,0 +1,52 @@
+{
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. FRED returns a date outside the window: its real-time parameters did not bound the list, so the command stops (exit 3) instead of emitting it.",
+  "args": [
+    "releases",
+    "calendar",
+    "9001",
+    "--start",
+    "2026-01-01",
+    "--end",
+    "2026-03-31",
+    "--format",
+    "json"
+  ],
+  "exit_code": 3,
+  "stderr": [
+    "outside 2026-01-01 to 2026-03-31 (2025-12-05)"
+  ],
+  "exchanges": [
+    {
+      "path": "release/dates",
+      "params": {
+        "release_id": "9001",
+        "realtime_start": "2026-01-01",
+        "realtime_end": "2026-03-31",
+        "include_release_dates_with_no_data": "true",
+        "sort_order": "asc",
+        "limit": "10000",
+        "offset": "0"
+      },
+      "status": 200,
+      "body": {
+        "realtime_start": "2026-01-01",
+        "realtime_end": "2026-03-31",
+        "order_by": "release_date",
+        "sort_order": "asc",
+        "count": 2,
+        "offset": 0,
+        "limit": 10000,
+        "release_dates": [
+          {
+            "release_id": 9001,
+            "date": "2025-12-05"
+          },
+          {
+            "release_id": 9001,
+            "date": "2026-01-09"
+          }
+        ]
+      }
+    }
+  ]
+}

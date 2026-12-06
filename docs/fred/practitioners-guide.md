@@ -814,6 +814,37 @@ published" questions, backtests and revision studies use `--as-of`;
 `realtime_start`/`realtime_end` bracket the life of each value, and
 `9999-12-31` means "still current".
 
+#### What FRED's real-time API does (MEASURED 2026-12-06)
+
+A keyed probe ([ADR 0022, Measurements](../adr/0022-fred-full-vintage-and-release-calendar-output.md#measurements-2026-12-06))
+settled how FRED answers a request over a range of vintages
+(`output_type=1`, observations by real-time period). Each point is MEASURED:
+
+- **2,000 vintage dates a request, and it fails loudly.** A real-time window
+  holding more than 2,000 vintage dates is an HTTP 400 that names the count
+  (T10Y3M's full history, 3,174, was refused); 2,000 passed. FRED never
+  returned a short answer at the cap. Most monthly and quarterly series fit in
+  one request (PAYEMS 862 vintage dates, GDPC1 421); daily spreads such as
+  T10Y3M, T10YFF and BAA10Y (over 3,000) need several windows.
+- **Every vintage date starts at least one row.** On PAYEMS, GDPC1 and T10Y3M,
+  over full and partial windows, the distinct `realtime_start` values were
+  exactly the series' vintage dates in the window. A vintage date with no row is
+  therefore a fault to report, not a quiet day.
+- **Windows clip.** A value that became current before the window's
+  `realtime_start` comes back starting on `realtime_start`, not on the day it was
+  first published (PAYEMS from 2003-02-08: 769 rows start on that day, a
+  Saturday after the 2003-02-07 report). To know when a value first appeared,
+  ask from an earlier start.
+- **Splitting a history into windows is exact.** Two consecutive windows of
+  1,000 vintage dates, with each value cut at the boundary joined back into one
+  period, gave the same 10,488 periods as one window of 2,000.
+- **`output_type=2` has no `value` field.** Its columns are `date` and one
+  `SERIESID_YYYYMMDD` per vintage, including the window's own bounds; a reader
+  expecting `value` sees every value as missing. Use `output_type=1`.
+- **`/series/vintagedates` can fail transiently.** One HTTP 500 for T10Y3M
+  cleared on the next try; dismal retries 5xx responses
+  ([ADR 0019](../adr/0019-fred-per-series-requests-pagination-retries.md)).
+
 ### 6.5 Release timing
 
 "Latest" is the latest *published* period, and it differs by series.
@@ -838,6 +869,13 @@ Approximate lags (see `dismal fred releases dates` for exact dates):
 Consequences: always report the period with the value; when combining series
 (ratios, spreads, real values), align on dates and drop periods where one
 side is missing.
+
+FRED's release calendar for one release (`/release/dates`) honours its
+real-time window: a window of 2025-01-01..2025-06-30 returned the six
+Employment Situation dates in it and nothing else (MEASURED 2026-12-06). On
+that day it listed no date after the day of the request, even with dates
+without data included, so do not count on it for the next scheduled release
+without checking ([ADR 0022, Measurements](../adr/0022-fred-full-vintage-and-release-calendar-output.md#measurements-2026-12-06)).
 
 ### 6.6 Sources and lineage
 

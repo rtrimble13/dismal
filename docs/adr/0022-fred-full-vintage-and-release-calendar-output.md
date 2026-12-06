@@ -41,8 +41,11 @@ What FRED says (each labelled):
   output_type", 2,000 for JSON in the general case. **DOCUMENTED** (FRED API
   reference, read 2026-12-06).
 - Whether that cap applies to an `output_type=1` request over a real-time range,
-  and whether a request beyond it fails or is silently cut short, is
-  **UNVERIFIED**: this repository's sessions have had no FRED key. What was
+  and whether a request beyond it fails or is silently cut short, was
+  **UNVERIFIED** at Gate B: this repository's sessions had no FRED key. It is now
+  **MEASURED** (2026-12-06, [Measurements](#measurements-2026-12-06)): the cap
+  applies, 2,000 vintage dates pass, and 2,001 is an HTTP 400 that names the
+  count, never a short answer. Also
   **MEASURED** is that ALFRED's keyless graph download, a website and not the
   API, truncates at 12 vintages a request (fafnir's
   `doc/plans/indicators-current-state.md`, Measurements). Three approved core
@@ -51,7 +54,9 @@ What FRED says (each labelled):
 - FRED reports a period's `realtime_start` and `realtime_end` clipped to the
   requested window: dismal's own example of a current-vintage request shows
   today's date in both ([fred/output-formats.md](../fred/output-formats.md#--raw)).
-  For a range rather than a single day, **UNVERIFIED**.
+  For a range rather than a single day, **UNVERIFIED** at Gate B; **MEASURED**
+  2026-12-06: a range is clipped too (a period begun before the window's start is
+  reported as starting on it).
 - `"."` is FRED's marker for a missing value. dismal's `parse_value` and fafnir's
   rate loader already treat it so; FRED's observations page does not say it.
   Observed, not DOCUMENTED.
@@ -64,7 +69,8 @@ What FRED says (each labelled):
   release dates which may be available in the FRED release calendar"; and release
   dates "do not necessarily represent when data will be available" on FRED or
   ALFRED. **DOCUMENTED.** Whether the real-time parameters bound the dates listed,
-  as they do for `/releases/dates`, is **UNVERIFIED**.
+  as they do for `/releases/dates`, was **UNVERIFIED** at Gate B; **MEASURED**
+  2026-12-06: they do.
 - 120 requests a minute per key: DOCUMENTED in dismal (`client.py:72-74`); the live
   figure is UNVERIFIED.
 
@@ -253,9 +259,12 @@ What FRED says (each labelled):
 - A series costs one `vintagedates` request plus one request per chunk and page:
   one or two for most series, about five for a daily spread at 1,000 vintage dates
   a chunk.
-- The chunk size and the coverage rule rest on a measurement not yet made. Until
-  the keyed probe runs, both are stated as UNVERIFIED, and v0.2.0 does not merge
-  before it.
+- The chunk size and the coverage rule rested on a measurement not yet made at
+  Gate B. The keyed probe ([#4](https://github.com/rtrimble13/dismal/issues/4))
+  made it on 2026-12-06 ([Measurements](#measurements-2026-12-06)): the cap is
+  2,000 vintage dates and fails loudly; the chunk size stays 1,000; every vintage
+  date started a row on every window measured, so section 5's condition is met
+  and a vintage date that starts no row fails the command (exit 3).
 - The FRED Python API changes: `observations()` refuses `output_type` 2 to 4, and
   malformed rows raise instead of vanishing.
 - New commands and flags make this a minor release (proposed v0.2.0); breaking a
@@ -264,3 +273,63 @@ What FRED says (each labelled):
   neither `--raw` nor these documents are FRED's bytes. They are dismal's
   documents, defined by their schemas, that keep FRED's text values and, in the
   vintage document, its response metadata.
+
+## Measurements (2026-12-06)
+
+Two keyed runs of a throwaway probe (standard library only, outside the
+repository), from fafnir's host with one key: run 1 at 19:45 UTC (12 requests),
+run 2 at 19:48 UTC (11 requests). The probe recorded statuses, FRED's error text,
+row counts, dates and field names, and no observation value; values were compared
+in memory only. Every figure below is **MEASURED** on that day.
+
+| Request | Result |
+| --- | --- |
+| `output_type=1`, `1776-07-04`..`9999-12-31`, T10Y3M (3,174 vintage dates, 2014-01-27..2026-12-04) | HTTP 400: "There are 3174 vintage dates in the specified real-time period: 1776-07-04 to 9999-12-31. This exceeds the maximum number of vintage dates allowed for this file type (2000)." |
+| the same, PAYEMS (862 vintage dates, 1955-05-06..2026-12-04) | HTTP 200, one page, 13,697 rows, 862 distinct `realtime_start`; no vintage date starts no row |
+| the same, GDPC1 (421 vintage dates, 1991-12-04..2026-11-25) | HTTP 200, one page, 4,427 rows, 421 distinct `realtime_start`; no vintage date starts no row |
+| T10Y3M from its first vintage date, a window holding 1,000 vintage dates (to 2018-02-26) | HTTP 200, 9,432 rows, 1,000 distinct `realtime_start` |
+| the same, 2,000 vintage dates (to 2022-03-14) | HTTP 200, 10,488 rows, 2,000 distinct `realtime_start` |
+| the same, 2,001 vintage dates (to 2022-03-15) | HTTP 400, the message above with 2001 |
+| T10Y3M in section 5's chunks of 1,000 (4 chunks: 1,000, 1,000, 1,000 and 174 vintage dates; one page each) | 43,178 rows; 31,454 joined at the three boundaries; 11,724 after the join; no two rows share `date` and `realtime_start`; no overlapping periods; no boundary pair of the same `date` with different values; all 3,174 vintage dates start a row; 488 rows hold `"."` |
+| cross-check of the join | chunks 1 and 2 joined: 9,432 + 10,486 - 9,430 = 10,488 rows, the single 2,000-vintage request's count |
+| `[D, 9999-12-31]`, PAYEMS, D = 2003-02-08 (period began 2003-02-07) | 7,625 rows; 769 start on D, none earlier; all 287 vintage dates after D start a row |
+| the same, GDPC1, D = 2015-01-31 (began 2015-01-30) | 1,744 rows; 272 start on D, none earlier; 140 of 140 |
+| the same, T10Y3M, D = 2022-09-03 (began 2022-09-02) | 11,720 rows; 10,610 start on D, none earlier; 1,054 of 1,054 |
+| `output_type=2`, PAYEMS, real time 2025-01-01..2025-03-31, observations from 2024-10-01 | HTTP 200, 5 rows; fields `date`, `PAYEMS_20250101`, `PAYEMS_20250110`, `PAYEMS_20250207`, `PAYEMS_20250307`, `PAYEMS_20250331`; no `value` field. The first and last columns are named for the window's bounds, not for vintage dates |
+| `/series/release`, PAYEMS, `1776-07-04`..`9999-12-31` | HTTP 200, 1 row: release 50, "Employment Situation", `realtime_start` 1955-05-06, `realtime_end` 9999-12-31; fields `id`, `link`, `name`, `press_release`, `realtime_end`, `realtime_start` |
+| `/release/dates`, release 50, `include_release_dates_with_no_data=true`, real time 2025-01-01..2025-06-30 | HTTP 200, 6 dates, 2025-01-10..2025-06-06, none outside the window |
+| the same with FRED's default window | HTTP 200, 867 dates, 1955-05-06..2026-12-04; none after the day of the run |
+| `/series/vintagedates`, T10Y3M, full window, `limit=10000` | run 1: HTTP 500 "Internal Server Error"; run 2, three minutes later, the same request: HTTP 200, 3,174 dates in one page. T10YFF 3,172 and BAA10Y 3,013, HTTP 200, one page each |
+| latency | 0.4 to 2.4 seconds a request |
+
+What the measurements settle:
+
+- **The cap.** An `output_type=1` JSON request may cover at most 2,000 vintage
+  dates, counted over the requested real-time window. Beyond it FRED answers
+  HTTP 400 and names the count; it never returns a short answer. Section 5's
+  coverage check therefore guards against a fault not seen here rather than
+  against this cap.
+- **The chunk size stays 1,000.** 2,000 would pass today, but it leaves no
+  margin: the last chunk runs to `9999-12-31` and takes any vintage date FRED
+  adds between dismal's `vintagedates` request and its own, so a chunk at the cap
+  could fail on a release day. The cost of the margin is small: T10Y3M takes five
+  requests at 1,000 (one `vintagedates` request and four chunks), three at 2,000.
+- **The coverage rule holds** on all eight windows measured (three full windows,
+  chunked where needed, two cap brackets and three clipped windows). Section 5's
+  condition is met: a vintage date that starts no row fails the command (exit 3).
+- **The join is exact** on the one boundary that could be cross-checked, and left
+  no duplicate or overlapping period on any.
+- **Clipping is confirmed** for ranges. Section 4 stands as written: a row whose
+  `realtime_start` equals the requested `realtime_start` may have begun earlier.
+- **`output_type=2` has no `value` field**, and its columns are named
+  `SERIESID_YYYYMMDD`, including the window's bounds. Section 3's refusal stands:
+  the existing parser would read every value as missing.
+- **`/release/dates` is bounded by its real-time window**, so section 8's
+  `filtered_by` is `"fred"` and no client-side filter is needed.
+- **Future release dates: not shown.** With `include_release_dates_with_no_data`
+  true, release 50 listed no date after the day of the run. Section 8's premise
+  that this is how FRED lists scheduled dates is **UNVERIFIED**; until a run on
+  another day lists one, a consumer must not expect the next release date from
+  this document.
+- **A transient HTTP 500 from `/series/vintagedates`** was seen once and gone on
+  the next try. ADR 0019's retries (5xx, three tries with back-off) cover it.

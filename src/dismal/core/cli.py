@@ -143,6 +143,14 @@ def emit_json(state: State, obj: Any, output: Path | None) -> None:
         info(state, f"wrote {output}")
 
 
+def emit_document(state: State, document: dict[str, Any], output: Path | None) -> None:
+    """Write a contract document as its exact bytes: UTF-8 whatever the locale."""
+    from dismal.core.contracts import write_document
+
+    if write_document(document, output):
+        info(state, f"wrote {output}")
+
+
 def error_handler(prog: str) -> Callable[[F], F]:
     """Build a decorator mapping package exceptions to stable exit codes and tidy stderr."""
 

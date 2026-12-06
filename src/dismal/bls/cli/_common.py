@@ -20,6 +20,7 @@ from dismal.core import cli as core
 from dismal.core.cli import (
     collect_series_ids,
     configure_logging,
+    emit_document,
     emit_json,
     error_handler,
     info,
@@ -33,6 +34,7 @@ __all__ = [
     "build_client",
     "collect_series_ids",
     "configure_logging",
+    "emit_document",
     "emit_json",
     "emit_records",
     "get_state",

@@ -21,6 +21,7 @@ from dismal.bea.records import Record, column_order
 from dismal.core import cli as core
 from dismal.core.cli import (
     configure_logging,
+    emit_document,
     emit_json,
     error_handler,
     info,
@@ -33,6 +34,7 @@ __all__ = [
     "State",
     "build_client",
     "configure_logging",
+    "emit_document",
     "emit_json",
     "emit_records",
     "get_state",

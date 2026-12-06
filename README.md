@@ -265,6 +265,7 @@ data-pull workflows per source.
 - [docs/python-api.md](docs/python-api.md) - using the library
 - [docs/development.md](docs/development.md) - repository layout, contributing, tests, tooling
 - [docs/releasing.md](docs/releasing.md) - versioning and the release workflow
+- [docs/roadmap.md](docs/roadmap.md) - the economic-indicators roadmap (proposed)
 - [docs/adr/](docs/adr/) - architecture decision records
 - Per source: [docs/bls/](docs/bls/), [docs/bea/](docs/bea/), [docs/fred/](docs/fred/)
   (usage, configuration, output formats, agents, Python API, practitioner's

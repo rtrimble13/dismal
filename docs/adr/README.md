@@ -30,6 +30,8 @@ one source only are marked with that source and prefixed in their title.
 | [0018](0018-fred-server-side-windows-transformations-vintages.md) | FRED | Date windows, transformations, aggregation and vintages are the API's job | accepted |
 | [0019](0019-fred-per-series-requests-pagination-retries.md) | FRED | One request per series, pagination, retries, rate-limit mapping | accepted |
 | [0020](0020-fred-discovery-through-the-api.md) | FRED | Discovery through search, releases and categories, with cached metadata | accepted |
+| [0021](0021-every-version-on-main-is-a-release.md) | Shared | Every version on main is a release (supersedes 0006 on acceptance) | proposed |
+| [0022](0022-fred-full-vintage-and-release-calendar-output.md) | FRED | Full-vintage and release-calendar output | proposed |
 
 To add one: copy the template below to `NNNN-short-title.md`, add a row here.
 Prefix the title with `BLS:`, `BEA:` or `FRED:` when the decision concerns one

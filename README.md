@@ -62,6 +62,11 @@ source: `bls data ...` became `dismal bls data ...`.
 - **Output for humans and machines**: `table`, `json`, `jsonl`, `csv`,
   `parquet`; long (tidy) or wide layouts; `--columns` to pick columns;
   `--raw` for the untouched API shape. JSON by default when piped.
+- **Versioned contract documents for loaders**: every ALFRED vintage of a
+  FRED series, the release that publishes it and a release's calendar, and
+  BLS and BEA current values, as JSON documents with a `contract_version`, the
+  agency's text values (no floats), no clock and no key, and a JSON Schema in
+  the package ([docs/output-formats.md](docs/output-formats.md#contract-documents)).
 - **Discovery with fuzzy search**: `dismal <source> search "plain words"`
   works offline against a curated catalog per source, tolerates typos and
   understands everyday phrases ("grocery prices", "mortgage rates",

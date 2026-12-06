@@ -36,7 +36,9 @@ src/dismal/
   core/             Code shared by every source
     cache.py        FileCache for slowly-changing metadata
     cli.py          State, get_state, warn/info, resolve_format, emit_records,
-                    error_handler, collect_series_ids, cache helpers
+                    emit_document, error_handler, collect_series_ids, cache helpers
+    contracts.py    What every versioned output contract shares: head, dumps,
+                    schema_path, load_schema, write_document
     config.py       BaseSettings, EnvNames, settings_kwargs_from_env,
                     default_cache_dir(source), default_user_agent
     errors.py       ExitCode, DismalError (base of every source's errors), PeriodError
@@ -54,13 +56,18 @@ src/dismal/
     catalog.py      Bundled data loaders (surveys snapshot, curated series)
     flatfiles.py    download.bls.gov series directories
     errors.py       BLSError and subclasses
+    contracts.py    The dismal.bls.values document; schemas/ holds its JSON Schema
     output.py, cache.py   Re-exports of dismal.core.output / dismal.core.cache
     data/           surveys.json, series_catalog.json
   bea/              The BEA source: same shape, plus datasets.py (static
-                    per-dataset knowledge); data/ holds datasets.json, catalog.json
-  fred/             The FRED source: same shape; data/ holds series_catalog.json
+                    per-dataset knowledge); data/ holds datasets.json, catalog.json;
+                    contracts.py and schemas/ the dismal.bea.values document
+  fred/             The FRED source: same shape; data/ holds series_catalog.json;
+                    contracts.py and schemas/ the three ADR 0022 documents
 tests/
-  bls/ bea/ fred/   One pytest suite per source, each with its own conftest.py
+  bls/ bea/ fred/   One pytest suite per source, each with its own conftest.py;
+                    fixtures/contracts/ holds each source's contract fixtures
+  agency_contracts.py   The replay the BLS and BEA contract tests share
   test_root_cli.py  The root command: flag placement, aggregated maintenance commands
 docs/               Umbrella pages, docs/<source>/ pages and docs/adr/
 examples/           Per-source scripts and workflows, one merged agent skill
@@ -152,6 +159,44 @@ info|clear` and `version` commands, with every source's fake mounted on one
 transport.
 
 Run one suite with `uv run pytest tests/fred`, everything with `make test`.
+
+### Contract fixtures
+
+The versioned documents (`dismal.fred.vintages`, `dismal.fred.series_release`,
+`dismal.fred.release_calendar`, `dismal.bls.values`, `dismal.bea.values`; see
+[output-formats.md](output-formats.md#contract-documents)) are tested against
+recorded exchanges rather than a fake API, so a fixture pins every request
+dismal sends as well as each answer:
+
+| Suite | Fixtures | Replay |
+| --- | --- | --- |
+| `tests/fred/test_contracts.py` | `tests/fred/fixtures/contracts/*.json` | `ReplayFRED` in `tests/fred/conftest.py` |
+| `tests/bls/test_contracts.py` | `tests/bls/fixtures/contracts/*.json` | `Replay` in `tests/agency_contracts.py` |
+| `tests/bea/test_contracts.py` | `tests/bea/fixtures/contracts/*.json` | the same |
+
+A fixture is JSON written by hand: a `comment` that says its ids and values are
+invented (a test checks the words), the command's `args`, its `exit_code`,
+phrases its stderr must contain, and the `exchanges` in order (the request's
+path and parameters, or the BLS payload, without the key; the status; the
+body). Use invented ids only (FRED `TEST...`, BLS `TST...`, BEA tables `T999..`
+and series codes `TEST...`): a test fails if a file under `tests/` holds a real
+FRED id next to an observation value. Never commit a response fetched from an
+agency.
+
+A successful fixture's stdout is compared byte for byte with
+`fixtures/contracts/expected/<name>.<format>`, the dismal version written as
+`@DISMAL_VERSION@`; each document is validated against the schema the package
+ships, and each fixture is run twice to show the bytes do not change. After a
+deliberate change, rewrite the expected files and review the diff:
+
+```bash
+DISMAL_REGENERATE_CONTRACTS=1 uv run pytest tests/fred/test_contracts.py tests/bls/test_contracts.py tests/bea/test_contracts.py
+git diff tests/*/fixtures/contracts/expected
+```
+
+A change to what a document means, or a field removed, renamed or retyped, is a
+new `contract_version` and a new schema file, and a major release: the version
+gate fails a pull request that changes a schema's `contract_version` otherwise.
 
 To exercise the real APIs locally:
 

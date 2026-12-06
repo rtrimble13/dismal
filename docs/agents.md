@@ -28,6 +28,14 @@ one skill for Claude Code / Agent SDK style workflows.
   in the order requested (BLS, FRED) or returned by the API (BEA).
 - **Nothing is cached except metadata** (survey, dataset, parameter, release
   and category lists, BLS flat files), under `~/.cache/dismal/<source>`.
+- **A program that lands data reads a contract document**, not the records:
+  `dismal fred data ID --vintages all`, `dismal fred series release`,
+  `dismal fred releases calendar`, `dismal bls data ... --document` and
+  `dismal bea data ... --document` emit versioned JSON (`contract`,
+  `contract_version`, `dismal_version`), with values as the agency's text and a
+  schema in the package. None reads today's date; pass every bound. A new
+  `contract_version` comes only with a major release
+  ([output-formats.md](output-formats.md#contract-documents)).
   Every `data`/`latest` call hits the API.
 - **`search` is offline and free** in every source; it searches a curated
   catalog, not the whole universe. The live discovery commands (`dismal bls

@@ -14,6 +14,16 @@ that changes what ships writes its changes under *Unreleased* and runs
 
 ## [Unreleased]
 
+### Added
+
+- `dismal fred search` finds the fifteen FRED series that fafnir's economic
+  indicators read and the catalogue lacked: `AWHMAN`, `ACOGNO`, `NEWORDER`,
+  `T10YFF`, `NOCDFSA066MSFRBPHI`, `BAA10Y`, `W875RX1`, `CMRMTSPL`, `CFNAIMA3`,
+  `USPHCI`, `UEMPMEAN`, `ULCMFG`, `MPRIME`, `CUSR0000SAS` and `USRECM`
+  ([#10](https://github.com/rtrimble13/dismal/issues/10)). Their titles match
+  fafnir's inventory; frequency, units and seasonal adjustment have not yet been
+  checked against `dismal fred series info`, which needs a FRED key.
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

@@ -125,7 +125,7 @@ step down costs a request.
 
 | Step | Command | Cost | Covers |
 | --- | --- | --- | --- |
-| 1 | `dismal fred search "words"` | free, offline | ~150 curated headline series, with everyday-phrase aliases |
+| 1 | `dismal fred search "words"` | free, offline | ~170 curated headline series, with everyday-phrase aliases |
 | 2 | `dismal fred series search "words" [--order-by popularity] [filters]` | 1 request | every series in FRED |
 | 3 | `dismal fred releases -q "words"`, `dismal fred releases series ID`, `dismal fred categories ...` | cached / 1 request | browse by publication or by topic |
 | 4 | `dismal fred series info ID...` | 1 request per id | verify title, units, frequency, adjustment, coverage, last update |

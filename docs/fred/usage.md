@@ -81,7 +81,7 @@ output options.
 ## `dismal fred search QUERY... [options]`
 
 Offline fuzzy search over the curated series catalog
-(`src/dismal/fred/data/series_catalog.json`, ~150 series).
+(`src/dismal/fred/data/series_catalog.json`, ~170 series).
 
 | Option | Meaning |
 | --- | --- |

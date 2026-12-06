@@ -14,7 +14,7 @@ dismal fred search "price of gas"            # everyday phrases, any word order
 dismal fred search "yield curve"             # T10Y2Y
 ```
 
-Searches a curated catalog of about 150 widely used series (national
+Searches a curated catalog of about 170 widely used series (national
 accounts, labor market, prices and inflation expectations, policy and market
 interest rates, credit spreads, money and the Fed's balance sheet, markets
 and exchange rates, housing, fiscal, trade, recession indicators, a few
@@ -23,6 +23,31 @@ not the universe of FRED series. Contributions to
 `src/dismal/fred/data/series_catalog.json` are welcome; see
 [development.md](../development.md#adding-a-series-to-the-curated-catalog) for
 tags and everyday-phrase aliases.
+
+The catalog carries every core series and supporting input that fafnir's
+economic-indicators inventory reads from FRED, so `dismal fred search` finds
+each by id or title. These were added for it:
+
+| Id | What it is |
+| --- | --- |
+| `AWHMAN` | average weekly hours, production workers, manufacturing |
+| `ACOGNO` | manufacturers' new orders, consumer goods |
+| `NEWORDER` | manufacturers' new orders, nondefense capital goods excluding aircraft |
+| `T10YFF` | 10-year Treasury minus the federal funds rate |
+| `NOCDFSA066MSFRBPHI` | Philadelphia Fed manufacturing survey, current new orders |
+| `BAA10Y` | Moody's Baa corporate yield minus the 10-year Treasury |
+| `W875RX1` | real personal income excluding current transfer receipts |
+| `CMRMTSPL` | real manufacturing and trade industries sales |
+| `CFNAIMA3` | Chicago Fed National Activity Index, three-month average |
+| `USPHCI` | Philadelphia Fed coincident economic activity index, United States |
+| `UEMPMEAN` | average weeks unemployed |
+| `ULCMFG` | unit labor costs, manufacturing |
+| `MPRIME` | bank prime loan rate, monthly |
+| `CUSR0000SAS` | CPI-U services |
+| `USRECM` | NBER recession indicator, the peak month counted as recession |
+
+Their titles, units and frequencies are as FRED described them when they were
+added; `dismal fred series info ID` remains the authority.
 
 ## 2. All of FRED: `dismal fred series search`
 

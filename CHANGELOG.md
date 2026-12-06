@@ -14,6 +14,21 @@ that changes what ships writes its changes under *Unreleased* and runs
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-06
+
+### Changed
+
+- A vintage date that starts no row now stops `dismal fred data --vintages`
+  with exit 3 and nothing on stdout, instead of being listed in `messages`.
+  The keyed probe ([#4](https://github.com/rtrimble13/dismal/issues/4)) found
+  that every vintage date starts at least one row on all eight windows it
+  measured, so a gap means a truncated response
+  ([ADR 0022](docs/adr/0022-fred-full-vintage-and-release-calendar-output.md#measurements-2026-12-06)).
+  With an observation window the date is still listed in `messages`, because
+  it may revise only rows outside the window. The chunk size stays 1,000
+  vintage dates, and the release calendar stays filtered by FRED; both are
+  now measured.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added

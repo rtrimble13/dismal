@@ -17,7 +17,7 @@ from __future__ import annotations
 #: The version of this package, and the only place it is written (ADR 0021).
 #: ``pyproject.toml`` reads this line (hatch's ``path`` version source); a pull
 #: request that changes what ships raises it with ``make bump``.
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 SOURCES: tuple[str, ...] = ("bls", "bea", "fred")
 """The data sources bundled in this package, in the order the CLI lists them."""

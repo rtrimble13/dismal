@@ -158,7 +158,7 @@ Every ALFRED real-time period of one series in a real-time window, from
 | `request` | `endpoint` (`series/observations`), `output_type` (1), the real-time window, the observation window (`null` when not given), `units` (`lin`) |
 | `vintage_dates` | every vintage date of the series inside the window, ascending |
 | `chunks` | one object per real-time window dismal asked for: its bounds, how many vintage dates it covers, the requests it took (pages), the rows it returned, how many rows were rejoined with the previous chunk (`joined_rows`), and FRED's response fields other than the rows, keys sorted |
-| `messages` | what dismal noticed: a vintage date in the window that starts no row is listed here (§5; it becomes an error once issue #4 confirms the rule) |
+| `messages` | what dismal noticed: with an observation window, a vintage date that starts no row is listed here (§5); without one it stops the command, exit 3 (measured in issue #4) |
 | `observations` | `date`, `realtime_start`, `realtime_end`, `value` (text); sorted by date, then real-time start. `realtime_end` `9999-12-31` means "still current" |
 
 A period that runs across a boundary dismal chose between two chunks comes

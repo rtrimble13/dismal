@@ -1,5 +1,6 @@
 {
-  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. A response whose count agrees with its rows but which stops before the last vintage date: the document lists that date in messages (until issue #4 makes it an error).",
+  "comment": "Synthetic, written by hand for dismal's contract tests: the series id, release id, names, links and every value are invented, not FRED data. A response whose count agrees with its rows but which stops before the last vintage date: with the coverage rule switched off (coverage_is_fatal false) the document lists that date in messages; by default the command stops (issue #4 measured the rule).",
+  "coverage_is_fatal": false,
   "args": [
     "data",
     "TESTM2",

@@ -73,9 +73,9 @@ source: `bls data ...` became `dismal bls data ...`.
   all three sources at once.
 - **One Python package**: `dismal.bls.BLSClient`, `dismal.bea.BEAClient` and
   `dismal.fred.FREDClient`, typed models, and one `DismalError` base class.
-- **Linux CI, tag-driven releases**: one version for the whole package,
-  derived from `vX.Y.Z` git tags; a one-click workflow bumps, tags and
-  publishes.
+- **Linux CI, release on merge**: one version for the whole package, written
+  once in `src/dismal/__init__.py`; a pull request that changes what ships raises
+  it, and merging publishes the `vX.Y.Z` tag and GitHub release.
 
 ## Installation
 
@@ -274,11 +274,13 @@ data-pull workflows per source.
 
 ## Versioning
 
-Versions are `vMAJOR.MINOR.PATCH` git tags; the package version is derived from
-them at build time (hatch-vcs). Releases are produced by the **Bump version**
-workflow in the Actions tab (choose patch/minor/major), which updates
-`CHANGELOG.md`, tags, builds, verifies, and publishes a GitHub release
-([docs/releasing.md](docs/releasing.md)).
+Every version that reaches `main` is a release
+([ADR 0021](docs/adr/0021-every-version-on-main-is-a-release.md)). The version is
+`__version__` in `src/dismal/__init__.py`; a pull request that changes `src/` or
+`pyproject.toml` raises it with `make bump BUMP=patch|minor|major`, a CI gate
+checks that it did, and merging publishes the tag `vX.Y.Z` and a GitHub release
+with the wheel and sdist ([docs/releasing.md](docs/releasing.md)). Install a
+release with `pip install "git+https://github.com/rtrimble13/dismal@vX.Y.Z"`.
 
 ## Data notes
 

@@ -48,21 +48,24 @@ SCHEMA_FILES: dict[str, str] = {
 REALTIME_MIN = _dt.date(1776, 7, 4)
 REALTIME_MAX = _dt.date(9999, 12, 31)
 
-#: Vintage dates per observations request (ADR 0022 §5). A choice, half FRED's
-#: documented 2,000 for JSON, until the keyed probe (issue #4) measures the limit.
+#: Vintage dates per observations request (ADR 0022 §5). FRED's cap is 2,000 and a
+#: request beyond it is an HTTP 400 (MEASURED 2026-12-06, issue #4); 1,000 keeps a
+#: margin for vintage dates FRED adds between dismal's requests on a release day.
 VINTAGE_CHUNK_SIZE = 1000
 
 #: Who keeps a release calendar to its window (ADR 0022 §8): ``"fred"`` sends the
 #: window as the real-time parameters, and a date outside it stops the command.
-#: If the probe (issue #4) shows those parameters do not bound the dates, this
-#: becomes ``"dismal"``: the release's whole list is asked for and dismal keeps
-#: the window's dates, which the document records.
+#: FRED's real-time window bounds ``/release/dates`` (MEASURED 2026-12-06, issue
+#: #4). ``"dismal"``, which asks for the whole list and keeps the window's dates,
+#: stays available should that change.
 CALENDAR_FILTERED_BY: Literal["fred", "dismal"] = "fred"
 
 #: Whether a vintage date in the window that starts no row stops the command
-#: (ADR 0022 §5). Until the probe (issue #4) confirms the rule on the pilot
-#: series, such dates are listed in ``messages`` instead.
-VINTAGE_COVERAGE_IS_FATAL = False
+#: (ADR 0022 §5). Every vintage date started a row on all eight windows the keyed
+#: probe measured (MEASURED 2026-12-06, issue #4), so a gap means a truncated
+#: response and the command exits 3. With an observation window the date is
+#: listed in ``messages`` instead, since it may revise only rows outside it.
+VINTAGE_COVERAGE_IS_FATAL = True
 
 _DAY = _dt.timedelta(days=1)
 

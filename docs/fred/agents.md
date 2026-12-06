@@ -111,9 +111,9 @@ dismal fred series release GDPC1 --format json                            # whic
 dismal fred releases calendar 53 --start 2026-01-01 --end 2026-12-31 --format json
 ```
 
-A malformed or truncated response exits 3 with nothing on stdout; a vintage
-date that starts no row is listed in the document's `messages` until issue #4
-settles the rule.
+A malformed or truncated response exits 3 with nothing on stdout, and so does a
+vintage date that starts no row (issue #4 measured the rule). With an
+observation window such a date is listed in the document's `messages` instead.
 
 ## Request budget
 

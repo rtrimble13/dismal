@@ -68,6 +68,8 @@ def replay(name: str, monkeypatch: pytest.MonkeyPatch) -> tuple[dict[str, Any], 
         monkeypatch.setattr(contracts, "VINTAGE_CHUNK_SIZE", fixture["chunk_size"])
     if "calendar_filtered_by" in fixture:
         monkeypatch.setattr(contracts, "CALENDAR_FILTERED_BY", fixture["calendar_filtered_by"])
+    if "coverage_is_fatal" in fixture:
+        monkeypatch.setattr(contracts, "VINTAGE_COVERAGE_IS_FATAL", fixture["coverage_is_fatal"])
     fake = ReplayFRED(fixture["exchanges"])
     result = runner.invoke(
         app, fixture["args"], obj=State(transport=fake.transport), catch_exceptions=False
@@ -204,17 +206,17 @@ def test_a_clipped_window_is_named_in_the_document() -> None:
     assert document["observations"][0]["realtime_start"] == "2020-02-20"
 
 
-def test_a_silent_truncation_is_reported() -> None:
+def test_a_silent_truncation_is_listed_when_coverage_is_not_fatal() -> None:
     document = expected_document("vintages_truncated_silently")
     assert document["messages"] == ["vintage date 2020-04-03 starts no row"]
 
 
-def test_a_silent_truncation_stops_the_command_once_coverage_is_fatal(
-    keyed: None, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """Issue #4 may make the coverage check fatal; the switch is tested now."""
-    monkeypatch.setattr(contracts, "VINTAGE_COVERAGE_IS_FATAL", True)
-    _, result, fake = replay("vintages_truncated_silently", monkeypatch)
+def test_a_silent_truncation_stops_the_command_by_default(keyed: None) -> None:
+    """Issue #4 measured the coverage rule, so a gap is fatal by default (ADR 0022 §5)."""
+    assert contracts.VINTAGE_COVERAGE_IS_FATAL is True
+    fixture = load("vintages_truncated_silently")
+    fake = ReplayFRED(fixture["exchanges"])
+    result = runner.invoke(app, fixture["args"], obj=State(transport=fake.transport))
     fake.assert_complete()
     assert result.exit_code == 3, result.stderr
     assert "2020-04-03 start no row" in result.stderr and result.stdout_bytes == b""

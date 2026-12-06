@@ -24,6 +24,17 @@ that changes what ships writes its changes under *Unreleased* and runs
   fafnir's inventory; frequency, units and seasonal adjustment have not yet been
   checked against `dismal fred series info`, which needs a FRED key.
 
+### Changed
+
+- FRED rows are parsed strictly ([ADR 0022](docs/adr/0022-fred-full-vintage-and-release-calendar-output.md)
+  §6, [#9](https://github.com/rtrimble13/dismal/issues/9)): an observation
+  without a date, with a date that does not parse, or without a value, a
+  vintage date that does not parse, and a release date without a valid
+  `release_id` or date now stop `dismal fred data`, `series vintages` and
+  `releases dates` with exit 3 (`FREDMalformedResponseError`) instead of being
+  skipped or given a default. `FREDClient.observations` refuses an
+  `output_type` other than 1 (ADR 0022 §3).
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

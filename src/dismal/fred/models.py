@@ -1,11 +1,46 @@
-"""Typed representations of FRED API responses."""
+"""Typed representations of FRED API responses.
+
+Two families live here. The records of ``dismal fred data`` and the discovery
+commands parse FRED's text into Python values (``Observation.value`` is a float).
+The rows of the contract documents (``VintageRow``, ``SeriesRelease``; ADR 0022)
+keep FRED's text exactly and are parsed strictly: a row they do not understand
+raises :class:`MalformedRowError` rather than vanishing or turning into a null.
+"""
 
 from __future__ import annotations
 
 import datetime as _dt
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
+
+
+class MalformedRowError(ValueError):
+    """A row of a FRED response lacks a field it must have, or holds one that does not parse.
+
+    The client re-raises it as :class:`~dismal.fred.errors.FREDMalformedResponseError`
+    (exit 3), naming the series or release and the row's position.
+    """
+
+
+#: A date exactly as FRED writes one; the contract documents keep FRED's text.
+ISO_DATE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+#: A value as FRED writes one: a plain decimal, or ``.`` for a missing value. Kept
+#: as text on the contract path (ADR 0022 §4); anything else stops the command.
+VALUE_TEXT = re.compile(r"^(\.|-?[0-9]+(\.[0-9]+)?)$")
+
+
+def strict_date(raw: Any, field_name: str) -> _dt.date:
+    """``raw`` as a date, if it is exactly ``YYYY-MM-DD`` text; otherwise raise."""
+    if raw is None:
+        raise MalformedRowError(f"no {field_name!r} field")
+    if not isinstance(raw, str) or not ISO_DATE.match(raw):
+        raise MalformedRowError(f"{field_name!r} is {raw!r}, not a YYYY-MM-DD date")
+    try:
+        return _dt.date.fromisoformat(raw)
+    except ValueError as exc:
+        raise MalformedRowError(f"{field_name!r} is {raw!r}, not a calendar date") from exc
 
 
 def parse_value(raw: Any) -> float | None:
@@ -52,11 +87,21 @@ class Observation:
     realtime_end: _dt.date | None = None
 
     @classmethod
-    def from_api(cls, raw: Mapping[str, Any]) -> Observation | None:
+    def from_api(cls, raw: Mapping[str, Any]) -> Observation:
+        """Parse one row of ``series/observations``.
+
+        A row without a ``date``, with a date that does not parse, or without a
+        ``value`` field raises :class:`MalformedRowError`; it is never dropped
+        (ADR 0022 §3). ``"."`` is a value: FRED's marker for a missing one.
+        """
+        if raw.get("date") is None:
+            raise MalformedRowError("no 'date' field")
         d = parse_date(raw.get("date"))
         if d is None:
-            return None
-        raw_value = "" if raw.get("value") is None else str(raw.get("value"))
+            raise MalformedRowError(f"'date' is {raw.get('date')!r}, not a date")
+        if "value" not in raw or raw.get("value") is None:
+            raise MalformedRowError("no 'value' field")
+        raw_value = str(raw.get("value"))
         return cls(
             date=d,
             raw_value=raw_value,
@@ -74,6 +119,95 @@ class Observation:
         out["date"] = self.date.isoformat()
         out["value"] = self.raw_value
         return out
+
+
+@dataclass(frozen=True)
+class VintageRow:
+    """One ALFRED real-time period of one observation, as FRED's text (ADR 0022 §4).
+
+    ``value`` is FRED's text: ``"."`` stays ``"."``, and no float is computed.
+    ``realtime_end`` of ``9999-12-31`` means the value is current.
+    """
+
+    date: _dt.date
+    realtime_start: _dt.date
+    realtime_end: _dt.date
+    value: str
+
+    @classmethod
+    def from_api(cls, raw: Mapping[str, Any]) -> VintageRow:
+        """Parse one ``output_type=1`` row strictly; raise :class:`MalformedRowError`."""
+        if not isinstance(raw, Mapping):
+            raise MalformedRowError(f"the row is {type(raw).__name__}, not an object")
+        d = strict_date(raw.get("date"), "date")
+        start = strict_date(raw.get("realtime_start"), "realtime_start")
+        end = strict_date(raw.get("realtime_end"), "realtime_end")
+        if "value" not in raw:
+            raise MalformedRowError("no 'value' field")
+        value = raw["value"]
+        if not isinstance(value, str):
+            raise MalformedRowError(f"'value' is {value!r}, not FRED's text")
+        if not VALUE_TEXT.match(value):
+            raise MalformedRowError(f"'value' is {value!r}, neither a decimal nor '.'")
+        if end < start:
+            raise MalformedRowError(f"realtime_end {end} precedes realtime_start {start}")
+        return cls(date=d, realtime_start=start, realtime_end=end, value=value)
+
+    def to_dict(self) -> dict[str, str]:
+        return {
+            "date": self.date.isoformat(),
+            "realtime_start": self.realtime_start.isoformat(),
+            "realtime_end": self.realtime_end.isoformat(),
+            "value": self.value,
+        }
+
+
+@dataclass(frozen=True)
+class SeriesRelease:
+    """One row of ``/series/release``: a release that publishes a series, and when."""
+
+    id: int
+    name: str
+    press_release: bool
+    link: str | None
+    realtime_start: _dt.date
+    realtime_end: _dt.date
+
+    @classmethod
+    def from_api(cls, raw: Mapping[str, Any]) -> SeriesRelease:
+        """Parse one row strictly; ``link`` is ``None`` only where FRED sent none."""
+        if not isinstance(raw, Mapping):
+            raise MalformedRowError(f"the row is {type(raw).__name__}, not an object")
+        rid = raw.get("id")
+        if not isinstance(rid, int) or isinstance(rid, bool) or rid <= 0:
+            raise MalformedRowError(f"'id' is {rid!r}, not a release id")
+        name = raw.get("name")
+        if not isinstance(name, str) or not name:
+            raise MalformedRowError(f"'name' is {name!r}, not a release name")
+        press = raw.get("press_release")
+        if not isinstance(press, bool):
+            raise MalformedRowError(f"'press_release' is {press!r}, not true or false")
+        link = raw.get("link")
+        if link is not None and not isinstance(link, str):
+            raise MalformedRowError(f"'link' is {link!r}, not text")
+        return cls(
+            id=rid,
+            name=name,
+            press_release=press,
+            link=link,
+            realtime_start=strict_date(raw.get("realtime_start"), "realtime_start"),
+            realtime_end=strict_date(raw.get("realtime_end"), "realtime_end"),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "id": self.id,
+            "name": self.name,
+            "press_release": self.press_release,
+            "link": self.link,
+            "realtime_start": self.realtime_start.isoformat(),
+            "realtime_end": self.realtime_end.isoformat(),
+        }
 
 
 @dataclass(frozen=True)
@@ -232,14 +366,24 @@ class ReleaseDate:
     date: _dt.date
 
     @classmethod
-    def from_api(cls, raw: Mapping[str, Any]) -> ReleaseDate | None:
-        d = parse_date(raw.get("date"))
-        if d is None:
-            return None
+    def from_api(cls, raw: Mapping[str, Any]) -> ReleaseDate:
+        """Parse one row of ``/releases/dates`` or ``/release/dates``.
+
+        A row without a positive integer ``release_id``, or without a
+        ``YYYY-MM-DD`` ``date``, raises :class:`MalformedRowError`: a missing id
+        is never read as ``0`` (ADR 0022 §3).
+        """
+        if not isinstance(raw, Mapping):
+            raise MalformedRowError(f"the row is {type(raw).__name__}, not an object")
+        rid = raw.get("release_id")
+        if isinstance(rid, str) and rid.isdigit():
+            rid = int(rid)
+        if not isinstance(rid, int) or isinstance(rid, bool) or rid <= 0:
+            raise MalformedRowError(f"'release_id' is {rid!r}, not a release id")
         return cls(
-            release_id=_int(raw.get("release_id")) or 0,
+            release_id=rid,
             release_name=str(raw.get("release_name", "") or ""),
-            date=d,
+            date=strict_date(raw.get("date"), "date"),
         )
 
     def to_record(self) -> dict[str, Any]:

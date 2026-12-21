@@ -1,8 +1,12 @@
 # Roadmap: economic indicators (Operation Fafnir)
 
-- Status: **approved at Gate B, 2026-12-06; build not started.** Milestone
-  [EI-1](https://github.com/rtrimble13/dismal/milestone/1) and its issues are on GitHub;
-  the [draft issues](#draft-issues) are replaced by links to them.
+- Status (2026-12-21): **approved at Gate B, 2026-12-06; EI-1 built and released
+  (v0.1.0 to v0.2.1, 2026-12-06).** Nine of milestone
+  [EI-1](https://github.com/rtrimble13/dismal/milestone/1)'s ten issues are closed. The
+  one left, [#10](https://github.com/rtrimble13/dismal/issues/10), waits only on the
+  operator's check of the fifteen catalogue entries with `dismal fred series info`,
+  which needs the FRED key on the host. The [draft issues](#draft-issues) are replaced
+  by links to them.
 - Date: 2026-12-06.
 - Decisions it follows: the Gate A table of fafnir's
   `doc/plans/indicators-decision-brief.md` (rtrimble13/fafnir), in particular Q3 (a

@@ -1,13 +1,12 @@
 # Roadmap: economic indicators (Operation Fafnir)
 
-- Status (2026-12-21): **approved at Gate B, 2026-12-06; EI-1 built and released
-  (v0.1.0 to v0.2.1, 2026-12-06).** Nine of milestone
-  [EI-1](https://github.com/rtrimble13/dismal/milestone/1)'s ten issues are closed. The
-  one left, [#10](https://github.com/rtrimble13/dismal/issues/10), waits only on the
-  operator's check of the fifteen catalogue entries with `dismal fred series info`,
-  which needs the FRED key on the host. On 2026-12-25 the fifteen were compared with
-  FRED's public series pages instead: frequency, units and seasonal adjustment agree,
-  and one title's capitals and one source were corrected (v0.2.2). The
+- Status (2026-12-25): **approved at Gate B, 2026-12-06; EI-1 built, released
+  (v0.1.0 to v0.2.2) and closed.** All ten issues of milestone
+  [EI-1](https://github.com/rtrimble13/dismal/milestone/1) are closed. The last,
+  [#10](https://github.com/rtrimble13/dismal/issues/10), closed on 2026-12-25 when the
+  owner accepted a comparison of the fifteen catalogue entries with FRED's public series
+  pages in place of `dismal fred series info`: frequency, units and seasonal adjustment
+  agree, and one title's capitals and one source were corrected (v0.2.2). The
   [draft issues](#draft-issues) are replaced by links to them.
 - Date: 2026-12-06.
 - Decisions it follows: the Gate A table of fafnir's

@@ -14,6 +14,15 @@ that changes what ships writes its changes under *Unreleased* and runs
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-25
+
+### Fixed
+
+- Two entries of the curated FRED catalogue now match FRED's own series pages:
+  the title of `W875RX1` uses FRED's capitals, and the source of `CMRMTSPL` is
+  the St. Louis Fed, not BEA
+  ([#10](https://github.com/rtrimble13/dismal/issues/10)).
+
 ## [0.2.1] - 2026-12-06
 
 ### Changed

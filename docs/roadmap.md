@@ -5,8 +5,10 @@
   [EI-1](https://github.com/rtrimble13/dismal/milestone/1)'s ten issues are closed. The
   one left, [#10](https://github.com/rtrimble13/dismal/issues/10), waits only on the
   operator's check of the fifteen catalogue entries with `dismal fred series info`,
-  which needs the FRED key on the host. The [draft issues](#draft-issues) are replaced
-  by links to them.
+  which needs the FRED key on the host. On 2026-12-25 the fifteen were compared with
+  FRED's public series pages instead: frequency, units and seasonal adjustment agree,
+  and one title's capitals and one source were corrected (v0.2.2). The
+  [draft issues](#draft-issues) are replaced by links to them.
 - Date: 2026-12-06.
 - Decisions it follows: the Gate A table of fafnir's
   `doc/plans/indicators-decision-brief.md` (rtrimble13/fafnir), in particular Q3 (a
